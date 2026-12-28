@@ -1494,6 +1494,38 @@ namespace SkyCoop
                 }
             }
 
+            Light m_HeldLight;
+
+            Light UpdateHeldLight(string GearName, int GearVariant)
+            {
+                GameObject Held = null;
+                foreach (OtherPlayerGear Gear in m_VisualGears)
+                {
+                    if (Gear.m_GearName == GearName && Gear.gameObject.activeSelf)
+                    {
+                        Held = Gear.gameObject;
+                    }
+                }
+
+                if (Held == null || GearVariant != 1)
+                {
+                    if (m_HeldLight) m_HeldLight.enabled = false;
+                    return null;
+                }
+
+                if (m_HeldLight == null || m_HeldLight.gameObject != Held)
+                {
+                    if (m_HeldLight) UnityEngine.Object.Destroy(m_HeldLight);
+                    m_HeldLight = Held.AddComponent<Light>();
+                    m_HeldLight.color = new Color(1f, 0.78f, 0.45f);
+                    m_HeldLight.range = 9f;
+                    m_HeldLight.intensity = 1.4f;
+                    m_HeldLight.shadows = LightShadows.None;
+                }
+                m_HeldLight.enabled = true;
+                return m_HeldLight;
+            }
+
             public void SetGear(string GearName, int GearVariant)
             {
                 m_VisualData.m_GearInHands = GearName;
@@ -1521,6 +1553,8 @@ namespace SkyCoop
                     
                     Gear.gameObject.SetActive(Gear.m_GearName == GearName);
                 }
+
+                m_HeldLight = UpdateHeldLight(GearName, GearVariant);
             }
 
             public void SetCrouching(bool IsCrouching)

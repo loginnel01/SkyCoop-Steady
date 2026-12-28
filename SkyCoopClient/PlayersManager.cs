@@ -394,6 +394,11 @@ namespace SkyCoop
                         {
                             GearItem Gi = PM.m_ItemInHands;
                             string HoldingGear = Gi ? Gi.name : "";
+                            int GearVariant = 0;
+                            if (Gi && (Gi.IsLitLamp() || Gi.IsLitTorch() || Gi.IsLitFlare()))
+                            {
+                                GearVariant = 1;
+                            }
                             if (PM.IsHoldingWildlifeItem())
                             {
                                 WildlifeItem Wi = Gi.m_WildlifeItem;
@@ -405,10 +410,11 @@ namespace SkyCoop
                                     }
                                 }
                             }
-                            if (m_LocalPlayerData.m_GearName != HoldingGear)
+                            if (m_LocalPlayerData.m_GearName != HoldingGear || m_LocalPlayerData.m_GearVariant != GearVariant)
                             {
                                 m_LocalPlayerData.m_GearName = HoldingGear;
-                                ClientSend.SendHoldingGear(HoldingGear, m_LocalPlayerData.m_GearVariant);
+                                m_LocalPlayerData.m_GearVariant = GearVariant;
+                                ClientSend.SendHoldingGear(HoldingGear, GearVariant);
                             }
                             if (m_LocalPlayerData.m_LastSentCrouch != PM.PlayerIsCrouched())
                             {

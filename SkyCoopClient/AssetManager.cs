@@ -223,6 +223,21 @@ namespace SkyCoop
                             Gradient.gameObject.SetActive(Style == 1);
                         }
                     }
+                    if (gi.m_KeroseneLampItem)
+                    {
+                        if (Style == 1 && TimeFinishAt > 0 && ModMain.Client != null && ModMain.Client.m_LastServerTime >= TimeFinishAt)
+                        {
+                            Style = 0;
+                        }
+                        if (Style == 1)
+                        {
+                            gi.m_KeroseneLampItem.TurnOn(true);
+                        }
+                        else
+                        {
+                            gi.m_KeroseneLampItem.TurnOff(false);
+                        }
+                    }
 
                     Collider Collider = gi.gameObject.GetComponent<Collider>();
 
@@ -253,6 +268,7 @@ namespace SkyCoop
                             && ComName != Il2CppType.Of<FlareIntensity>().Name
                             && ComName != Il2CppType.Of<TorchItem>().Name
                             && ComName != Il2CppType.Of<TorchIntensity>().Name
+                            && ComName != Il2CppType.Of<Il2CppTLD.Gear.KeroseneLampItem>().Name
                             && ComName != Il2CppType.Of<HeatSource>().Name
                             && ComName != Il2CppType.Of<NavMeshObstacle>().Name)
                         {

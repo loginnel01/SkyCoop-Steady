@@ -847,6 +847,14 @@ namespace SkyCoopClient
                 {
                     TimeFinishAt = ModMain.Client.m_LastServerTime + ((gear.m_TorchItem.GetModifiedBurnLifetimeMinutes() - gear.m_TorchItem.m_ElapsedBurnMinutes) / 60f);
                 }
+                if (gear.m_KeroseneLampItem)
+                {
+                    Style = gear.IsLitLamp() ? 1 : 0;
+                    if (Style == 1)
+                    {
+                        TimeFinishAt = ModMain.Client.m_LastServerTime + GetLampHoursLeft(gear.m_KeroseneLampItem);
+                    }
+                }
 
                 if (gear.m_FoodItem && gear.m_FoodItem.m_Opened)
                 {
@@ -1040,6 +1048,43 @@ namespace SkyCoopClient
             }
         }
 
+        public struct BurningLamp
+        {
+            public GameObject Object;
+            public float FinishAt;
+        }
+        public static List<BurningLamp> s_BurningLamps = new List<BurningLamp>();
+
+        public static float GetLampHoursLeft(KeroseneLampItem Lamp)
+        {
+            if (Lamp == null) return 0f;
+            float Scale = ItemLiquidVolume.Liter.m_Units;
+            if (Scale <= 0f) return 0f;
+            float MaxLiters = Lamp.m_MaxFuel.m_Units / Scale;
+            float BurnPerHour = Lamp.GetModifiedFuelBurnLitersPerHour().m_Units / Scale;
+            if (BurnPerHour <= 0.0001f || MaxLiters <= 0f) return 0f;
+            return Mathf.Max(0f, Lamp.GetPercentFuelRemaining() * MaxLiters / BurnPerHour);
+        }
+
+        public static void UpdateBurningLamps()
+        {
+            if (s_BurningLamps.Count == 0 || ModMain.Client == null) return;
+            float Now = ModMain.Client.m_LastServerTime;
+            for (int i = s_BurningLamps.Count - 1; i >= 0; i--)
+            {
+                BurningLamp L = s_BurningLamps[i];
+                if (L.Object == null || Now >= L.FinishAt)
+                {
+                    if (L.Object != null)
+                    {
+                        KeroseneLampItem Lamp = L.Object.GetComponent<KeroseneLampItem>();
+                        if (Lamp) Lamp.TurnOff(false);
+                    }
+                    s_BurningLamps.RemoveAt(i);
+                }
+            }
+        }
+
         public static void HandleGearDropped(DataStr.GearDataVisual Data)
         {
             if(Data.m_Style == -1 && SaveSystemHook.IsDupeAlreadyCollected(Data.m_GUID))
@@ -1061,6 +1106,10 @@ namespace SkyCoopClient
                     GearObject.transform.position = Data.m_Position.ConvertToUnity();
                     GearObject.transform.rotation = Data.m_Rotation.ConvertToUnity();
                     GearObject.name = Data.m_GearName;
+                    if (Data.m_Style == 1 && Data.m_FinishProcessTime > 0 && GearObject.GetComponent<KeroseneLampItem>())
+                    {
+                        s_BurningLamps.Add(new BurningLamp { Object = GearObject, FinishAt = Data.m_FinishProcessTime });
+                    }
                     Utils.SetObjectAndChildrenLayer(GearObject, vp_Layer.Gear, vp_Layer.Gear);
                     ObjectGuid GUIDObj = GearObject.GetComponent<ObjectGuid>();
                     if (GUIDObj == null)

@@ -171,6 +171,8 @@ namespace SkyCoop
 
             CanvasUI.Update();
 
+            GearsSync.UpdateBurningLamps();
+
             if (IsGameplayScene() && !GameManager.s_IsGameplaySuspended)
             {
                 PlayersManager.SpectatorControls();
