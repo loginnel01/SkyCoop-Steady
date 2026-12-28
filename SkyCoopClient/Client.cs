@@ -131,6 +131,7 @@ namespace SkyCoop
         public DataStr.ServerConfig m_Config = new DataStr.ServerConfig();
         public DataStr.GameRules m_Rules = new DataStr.GameRules();
         public float m_LastServerTime = 0;
+        public int m_LastPing = -1;
 
         public bool m_IsReady = false;
         public int GetMyId()
@@ -147,6 +148,7 @@ namespace SkyCoop
         {
             m_Listener = new EventBasedNetListener();
             m_Instance = new NetManager(m_Listener);
+            m_Instance.DisconnectTimeout = 15000;
             m_Config = new DataStr.ServerConfig();
 
             m_Listener.NetworkErrorEvent += (fromPeer, error) =>
@@ -160,7 +162,7 @@ namespace SkyCoop
             };
             m_Listener.NetworkLatencyUpdateEvent += (peer, ping) =>
             {
-                //Logger.Log(ConsoleColor.Cyan, "Ping to host: " + ping);
+                m_LastPing = ping;
             };
 
             m_Listener.PeerDisconnectedEvent += (peer, message) =>

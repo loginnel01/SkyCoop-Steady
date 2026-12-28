@@ -33,6 +33,7 @@ namespace SkyCoop
         public static Comps.NetworkPlayer s_ReviveTarget = null;
         public static float s_LastTransformSend = -1f;
         public const float k_TransformSendInterval = 0.05f;
+        public static float s_LastPingLog = -100f;
 
         public class LocalPlayerData
         {

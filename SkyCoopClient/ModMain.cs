@@ -173,6 +173,12 @@ namespace SkyCoop
 
             GearsSync.UpdateBurningLamps();
 
+            if (Client != null && Client.m_IsReady && Time.realtimeSinceStartup - PlayersManager.s_LastPingLog >= 20f)
+            {
+                PlayersManager.s_LastPingLog = Time.realtimeSinceStartup;
+                SkyCoop.Logger.Log(System.ConsoleColor.Cyan, $"[net] ping to host {Client.m_LastPing} ms, transform send rate {1f / PlayersManager.k_TransformSendInterval:0} Hz");
+            }
+
             if (IsGameplayScene() && !GameManager.s_IsGameplaySuspended)
             {
                 PlayersManager.SpectatorControls();
