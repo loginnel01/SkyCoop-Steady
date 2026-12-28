@@ -1,4 +1,5 @@
-﻿using LiteNetLib.Utils;
+﻿using LiteNetLib;
+using LiteNetLib.Utils;
 using SkyCoopServer;
 using UnityEngine;
 using static SkyCoopServer.Packet;
@@ -9,9 +10,14 @@ namespace SkyCoop
     {
         public static void SendToHost(NetDataWriter writer)
         {
+            SendToHost(writer, DeliveryMethod.ReliableOrdered);
+        }
+
+        public static void SendToHost(NetDataWriter writer, DeliveryMethod method)
+        {
             if (ModMain.Client != null && ModMain.Client.m_Instance != null)
             {
-                ModMain.Client.SendToHost(writer);
+                ModMain.Client.SendToHost(writer, method);
             }
         }
 
@@ -30,7 +36,7 @@ namespace SkyCoop
             NetDataWriter writer = new NetDataWriter();
             writer.Put((int)Packet.Type.ClientPosition);
             writer.Put(Position);
-            SendToHost(writer);
+            SendToHost(writer, DeliveryMethod.Unreliable);
         }
 
         public static void SendRotation(Quaternion Rotation)
@@ -39,7 +45,7 @@ namespace SkyCoop
 
             writer.Put((int)Packet.Type.ClientRotation);
             writer.Put(Rotation);
-            SendToHost(writer);
+            SendToHost(writer, DeliveryMethod.Unreliable);
         }
 
         public static void SendHoldingGear(string GearName, int GearVariant)
@@ -470,7 +476,7 @@ namespace SkyCoop
 
             writer.Put((int)Packet.Type.ClientTilt);
             writer.Put(Tilt);
-            SendToHost(writer);
+            SendToHost(writer, DeliveryMethod.Unreliable);
         }
 
         public static void SendRequestPresent()

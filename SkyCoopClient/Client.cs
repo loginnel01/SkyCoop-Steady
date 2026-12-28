@@ -303,9 +303,14 @@ namespace SkyCoop
 
         public void SendToHost(NetDataWriter writer)
         {
+            SendToHost(writer, DeliveryMethod.ReliableOrdered);
+        }
+
+        public void SendToHost(NetDataWriter writer, DeliveryMethod method)
+        {
             if (m_Instance != null && m_HostEndPoint != null)
             {
-                m_HostEndPoint.Send(writer, DeliveryMethod.ReliableOrdered);
+                m_HostEndPoint.Send(writer, method);
             }
         }
 

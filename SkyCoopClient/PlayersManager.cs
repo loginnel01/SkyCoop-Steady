@@ -31,6 +31,8 @@ namespace SkyCoop
         public static int s_SpectateID = -1;
         public static bool s_InSquad = false;
         public static Comps.NetworkPlayer s_ReviveTarget = null;
+        public static float s_LastTransformSend = -1f;
+        public const float k_TransformSendInterval = 0.05f;
 
         public class LocalPlayerData
         {
@@ -340,6 +342,7 @@ namespace SkyCoop
                             }
                         }
 
+                        bool SendTick = Time.time - s_LastTransformSend >= k_TransformSendInterval;
                         if (BedTransfrorm)
                         {
                             Vector3 BedPosition = BedTransfrorm.position;
@@ -356,7 +359,7 @@ namespace SkyCoop
                                 ClientSend.SendRotation(BedRotation);
                             }
                         }
-                        else
+                        else if (SendTick)
                         {
                             if (m_LocalPlayerData.m_LastSentPosition != T.position)
                             {
@@ -370,13 +373,18 @@ namespace SkyCoop
                             }
                         }
 
-                        vp_FPSCamera Cam = GameManager.GetVpFPSCamera();
-                        if (Cam)
+                        if (SendTick)
                         {
-                            if(m_LocalPlayerData.m_LastSentTilt != GameManager.GetVpFPSCamera().transform.localEulerAngles.x)
+                            s_LastTransformSend = Time.time;
+
+                            vp_FPSCamera Cam = GameManager.GetVpFPSCamera();
+                            if (Cam)
                             {
-                                m_LocalPlayerData.m_LastSentTilt = GameManager.GetVpFPSCamera().transform.localEulerAngles.x;
-                                ClientSend.SendTilt(m_LocalPlayerData.m_LastSentTilt);
+                                if(m_LocalPlayerData.m_LastSentTilt != GameManager.GetVpFPSCamera().transform.localEulerAngles.x)
+                                {
+                                    m_LocalPlayerData.m_LastSentTilt = GameManager.GetVpFPSCamera().transform.localEulerAngles.x;
+                                    ClientSend.SendTilt(m_LocalPlayerData.m_LastSentTilt);
+                                }
                             }
                         }
 

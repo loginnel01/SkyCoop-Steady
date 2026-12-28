@@ -1315,20 +1315,119 @@ namespace SkyCoop
             float s_InterpolationSkipDistance = 3f;
             float s_InActiveCooldown = 5f;
 
+            // Snapshot interpolation of remote movement. Algorithm from PlayerSync (MIT), ported natively.
+            readonly List<(float t, Vector3 p)> m_PosTrack = new List<(float t, Vector3 p)>();
+            readonly List<(float t, Quaternion q)> m_RotTrack = new List<(float t, Quaternion q)>();
+            float m_AvgInterval = 0.05f;
+            const float k_MinDelay = 0.06f;
+            const float k_MaxDelay = 0.40f;
+            const float k_HistorySeconds = 2f;
+            const float k_TeleportMeters = 15f;
+            const float k_ResumeGapSeconds = 0.5f;
+            const float k_ExtrapolateSeconds = 0.3f;
+            const float k_MaxSpeed = 7f;
+
+            void TrackPosition(Vector3 p)
+            {
+                float now = Time.realtimeSinceStartup;
+                var list = m_PosTrack;
+                if (list.Count > 0)
+                {
+                    var last = list[list.Count - 1];
+                    float dt = now - last.t;
+                    if ((p - last.p).sqrMagnitude > k_TeleportMeters * k_TeleportMeters)
+                    {
+                        list.Clear();
+                    }
+                    else if (dt > k_ResumeGapSeconds)
+                    {
+                        list.Add((now - m_AvgInterval, last.p));
+                    }
+                    else if (dt > 0.001f)
+                    {
+                        m_AvgInterval = Mathf.Lerp(m_AvgInterval, dt, 0.1f);
+                    }
+                }
+                list.Add((now, p));
+                float cutoff = now - k_HistorySeconds;
+                while (list.Count > 2 && list[0].t < cutoff) list.RemoveAt(0);
+            }
+
+            void TrackRotation(Quaternion q)
+            {
+                float now = Time.realtimeSinceStartup;
+                var list = m_RotTrack;
+                if (list.Count > 0 && now - list[list.Count - 1].t > k_ResumeGapSeconds)
+                    list.Add((now - m_AvgInterval, list[list.Count - 1].q));
+                list.Add((now, q));
+                float cutoff = now - k_HistorySeconds;
+                while (list.Count > 2 && list[0].t < cutoff) list.RemoveAt(0);
+            }
+
+            Vector3 SampleOrExtend(float time)
+            {
+                var list = m_PosTrack;
+                Vector3 held = SamplePosition(list, time);
+                if (list.Count < 2) return held;
+
+                var last = list[list.Count - 1];
+                if (time <= last.t) return held;
+
+                var prev = list[list.Count - 2];
+                float span = last.t - prev.t;
+                if (span < 0.001f) span = Mathf.Max(0.05f, m_AvgInterval);
+                Vector3 velocity = (last.p - prev.p) / span;
+                if (velocity.sqrMagnitude > k_MaxSpeed * k_MaxSpeed)
+                    velocity = velocity.normalized * k_MaxSpeed;
+
+                float extra = Mathf.Min(time - last.t, k_ExtrapolateSeconds);
+                return last.p + velocity * extra;
+            }
+
+            static Vector3 SamplePosition(List<(float t, Vector3 p)> s, float time)
+            {
+                if (time <= s[0].t) return s[0].p;
+                for (int i = 0; i < s.Count - 1; i++)
+                {
+                    if (time > s[i + 1].t) continue;
+                    float span = s[i + 1].t - s[i].t;
+                    float f = span > 0.0001f ? (time - s[i].t) / span : 1f;
+                    return Vector3.Lerp(s[i].p, s[i + 1].p, f);
+                }
+                return s[s.Count - 1].p;
+            }
+
+            static Quaternion SampleRotation(List<(float t, Quaternion q)> s, float time)
+            {
+                if (time <= s[0].t) return s[0].q;
+                for (int i = 0; i < s.Count - 1; i++)
+                {
+                    if (time > s[i + 1].t) continue;
+                    float span = s[i + 1].t - s[i].t;
+                    float f = span > 0.0001f ? (time - s[i].t) / span : 1f;
+                    return Quaternion.Slerp(s[i].q, s[i + 1].q, f);
+                }
+                return s[s.Count - 1].q;
+            }
+
             public void SetTransform(Vector3 position, Quaternion rotation)
             {
                 m_Position = position;
                 m_Rotation = rotation;
+                TrackPosition(position);
+                TrackRotation(rotation);
             }
 
             public void SetPosition(Vector3 position)
             {
                 m_Position = position;
+                TrackPosition(position);
             }
 
             public void SetRotation(Quaternion rotation)
             {
                 m_Rotation = rotation;
+                TrackRotation(rotation);
             }
 
             public void SetTilt(float tilt)
@@ -2304,7 +2403,17 @@ namespace SkyCoop
 
                 if(m_PlayerID != -1) // if not Victory Dummy
                 {
-                    Vector3 TargetPosition = m_Position + GetOffset();
+                    Vector3 renderPosition = m_Position;
+                    Quaternion renderRotation = m_Rotation;
+                    if (m_PosTrack.Count > 0 || m_RotTrack.Count > 0)
+                    {
+                        float delay = Mathf.Clamp(m_AvgInterval * 2.5f, k_MinDelay, k_MaxDelay);
+                        float renderTime = Time.realtimeSinceStartup - delay;
+                        if (m_PosTrack.Count > 0) renderPosition = SampleOrExtend(renderTime);
+                        if (m_RotTrack.Count > 0) renderRotation = SampleRotation(m_RotTrack, renderTime);
+                    }
+
+                    Vector3 TargetPosition = renderPosition + GetOffset();
 
                     // That way, we can avoid stupid situations when previous position of the objects was too far away
                     // would lead to character slide on high speed. This mostly noticable when player loads from Vector3.zero.
@@ -2322,7 +2431,7 @@ namespace SkyCoop
                     //    m_AudioSourceRadioBG.gameObject.SetActive(m_LastRadioSample != null);
                     //}
 
-                    transform.rotation = Quaternion.Lerp(transform.rotation, m_Rotation, Time.deltaTime * s_DeltaMultiplayer);
+                    transform.rotation = Quaternion.Lerp(transform.rotation, renderRotation, Time.deltaTime * s_DeltaMultiplayer);
                 }
             }
         }
