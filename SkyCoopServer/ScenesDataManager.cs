@@ -882,6 +882,17 @@ namespace SkyCoopServer
             }
         }
 
+        public void RelayAnimals()
+        {
+            foreach (SceneData Data in m_LoadedScenes.Values.ToList())
+            {
+                foreach (AnimalEntity Animal in Data.m_Animals.Values)
+                {
+                    Animal.Relay(m_ServerInstance, Data);
+                }
+            }
+        }
+
         public void UpdateEverySecond()
         {
             List<NetPeer> peers = new List<NetPeer>();

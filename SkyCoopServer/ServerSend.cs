@@ -1322,7 +1322,7 @@ namespace SkyCoopServer
 
             Client.Send(writer, DeliveryMethod.ReliableOrdered);
         }
-        public static void SendAnimalSync(NetPeer Client, string Prefab, string GUID, string SpawnerGUID, Vector3 Position, Quaternion Rotation, AnimatorData AnimatorData, bool IsBleeding, int AiState, int AiStatePrevious, Vector3 Velocity, bool BeingHeld)
+        public static void SendAnimalSync(NetPeer Client, string Prefab, string GUID, string SpawnerGUID, Vector3 Position, Quaternion Rotation, AnimatorData AnimatorData, bool IsBleeding, int AiState, int AiStatePrevious, Vector3 Velocity, bool BeingHeld, int TargetPlayer = -1)
         {
             NetDataWriter writer = new NetDataWriter();
             writer.Put((int)Packet.Type.ClientAnimalControlReply);
@@ -1338,8 +1338,12 @@ namespace SkyCoopServer
             writer.Put(AiStatePrevious);
             writer.Put(Velocity);
             writer.Put(BeingHeld);
+            writer.Put(TargetPlayer);
 
-            Client.Send(writer, DeliveryMethod.ReliableOrdered);
+            if (Client != null)
+            {
+                Client.Send(writer, DeliveryMethod.Unreliable);
+            }
         }
         public static void SendAnimalRemoved(NetPeer Client, string GUID)
         {

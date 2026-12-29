@@ -3636,7 +3636,13 @@ namespace SkyCoop
                                 }
                             }
 
-                            ClientSend.SendAnimalSync(m_GUID, m_Position, m_Rotation, (int)m_Ai.GetAiMode(), m_Ai.m_Animator, m_Ai.IsBleedingOut(), Health, m_Ai.m_ElapsedBleedingOutMinutes, (int)m_Ai.GetPreviousAiMode(), m_Ai.GetVelocity(), m_Ai.m_DeathAfterBleeingOutMinutes, IsHolding);
+                            int TargetPlayer = -1;
+                            if (m_Ai.m_CurrentTarget != null && m_Ai.m_CurrentTarget.m_Npc == null && m_Ai.m_CurrentTarget.m_BaseAi == null)
+                            {
+                                TargetPlayer = SkyCoop.ModMain.Client.GetMyId();
+                            }
+
+                            ClientSend.SendAnimalSync(m_GUID, m_Position, m_Rotation, (int)m_Ai.GetAiMode(), m_Ai.m_Animator, m_Ai.IsBleedingOut(), Health, m_Ai.m_ElapsedBleedingOutMinutes, (int)m_Ai.GetPreviousAiMode(), m_Ai.GetVelocity(), m_Ai.m_DeathAfterBleeingOutMinutes, IsHolding, TargetPlayer);
                         }
                         if(m_Ai.m_CurrentMode == AiMode.Stunned)
                         {
@@ -3648,8 +3654,9 @@ namespace SkyCoop
                     }
                     else
                     {
-                        float t = 1f - Mathf.Exp(-16f * Time.deltaTime);
-                        Vector3 predicted = m_Position + m_Velocity * m_NoResponceTime;
+                        float t = 1f - Mathf.Exp(-6f * Time.deltaTime);
+                        float Lead = Mathf.Min(m_NoResponceTime, 0.5f);
+                        Vector3 predicted = m_Position + m_Velocity * Lead;
 
                         if (m_Ai.m_NavMeshAgent)
                         {
@@ -3669,7 +3676,7 @@ namespace SkyCoop
                     }
                     m_NoResponceTime += Time.deltaTime;
 
-                    if (m_NoResponceTime > 3)
+                    if (m_NoResponceTime > 10)
                     {
                         AnimalsManager.HandleRemove(gameObject, "(timeout)");
                     }

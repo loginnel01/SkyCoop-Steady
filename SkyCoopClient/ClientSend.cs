@@ -716,7 +716,7 @@ namespace SkyCoop
 
             SendToHost(writer);
         }
-        public static void SendAnimalSync(string GUID, Vector3 Position, Quaternion Rotation, int AitState, Animator Animator, bool IsBleeding, float Health, float BleedingOutMinutes, int PreviousState, Vector3 Velocity, float DeathOfBleedingMinutes, bool IsHolding)
+        public static void SendAnimalSync(string GUID, Vector3 Position, Quaternion Rotation, int AitState, Animator Animator, bool IsBleeding, float Health, float BleedingOutMinutes, int PreviousState, Vector3 Velocity, float DeathOfBleedingMinutes, bool IsHolding, int TargetPlayer = -1)
         {
             NetDataWriter writer = new NetDataWriter();
             writer.Put((int)Packet.Type.ClientAnimalControlReply);
@@ -733,6 +733,7 @@ namespace SkyCoop
             writer.Put(Velocity);
             writer.Put(DeathOfBleedingMinutes);
             writer.Put(IsHolding);
+            writer.Put(TargetPlayer);
 
             SendToHost(writer);
         }

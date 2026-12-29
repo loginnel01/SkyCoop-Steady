@@ -45,6 +45,7 @@ namespace SkyCoopServer
 
         private DateTime s_NextSecondCall;
         private DateTime s_NextTransformFlush;
+        private DateTime s_NextAnimalRelay;
         private DateTime s_NextDiagCall;
         private DateTime s_PreviousTickTime;
         private float s_DeltaTime = 0;
@@ -302,6 +303,12 @@ namespace SkyCoopServer
                 {
                     s_NextTransformFlush = DateTime.UtcNow.AddMilliseconds(50);
                     m_PlayersData.FlushTransforms();
+                }
+
+                if (DateTime.UtcNow >= s_NextAnimalRelay)
+                {
+                    s_NextAnimalRelay = DateTime.UtcNow.AddMilliseconds((int)(DataStr.c_AnimalsRelayInterval * 1000f));
+                    m_ScenesData.RelayAnimals();
                 }
 
                 if (DateTime.UtcNow >= s_NextDiagCall)

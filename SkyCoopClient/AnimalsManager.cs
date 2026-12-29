@@ -168,6 +168,18 @@ namespace SkyCoopClient
                         {
                             SkyCoop.Logger.Log(ConsoleColor.Cyan, $"{Obj.name} {GUID} controlled now (retarget)");
                             Hook.SetIsActor(false);
+
+                            Obj.transform.position = Position;
+                            Obj.transform.rotation = Rotation;
+                            BaseAi WarpAi = Obj.GetComponent<BaseAi>();
+                            if (WarpAi && WarpAi.m_NavMeshAgent)
+                            {
+                                WarpAi.m_NavMeshAgent.transform.position = Position;
+                                WarpAi.m_NavMeshAgent.transform.rotation = Rotation;
+                            }
+                            Hook.m_Position = Position;
+                            Hook.m_Rotation = Rotation;
+                            Hook.m_Velocity = Vector3.zero;
                         }
                     }
                 }

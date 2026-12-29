@@ -26,9 +26,12 @@ namespace SkyCoopServer
         public static void ServerSummary(Server server)
         {
             if (!Enabled) return;
-            Logger.Log(ConsoleColor.DarkGray, $"[diag] server {Stats(server != null ? server.m_Instance : null, s_Server)} flushed={PlayersDataManager.s_FlushedTransforms} radiusSkip={PlayersDataManager.s_SkippedByRadius} conns={Connections} disc={Disconnects}");
+            Logger.Log(ConsoleColor.DarkGray, $"[diag] server {Stats(server != null ? server.m_Instance : null, s_Server)} flushed={PlayersDataManager.s_FlushedTransforms} radiusSkip={PlayersDataManager.s_SkippedByRadius} animalSync={DataStr.AnimalEntity.s_RelayedSyncs} animalCtl={DataStr.AnimalEntity.s_RelayedControl} handoffs={DataStr.AnimalEntity.s_Handoffs} conns={Connections} disc={Disconnects}");
             PlayersDataManager.s_FlushedTransforms = 0;
             PlayersDataManager.s_SkippedByRadius = 0;
+            DataStr.AnimalEntity.s_RelayedSyncs = 0;
+            DataStr.AnimalEntity.s_RelayedControl = 0;
+            DataStr.AnimalEntity.s_Handoffs = 0;
         }
 
         public static void ClientSummary(NetManager manager, int ping)

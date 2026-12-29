@@ -19,8 +19,9 @@ namespace SkyCoopServer
     public class DataStr
     {
         public const float c_AnimalsSyncDistance = 250f;
-        public const float c_AnimalsRetakeMinDistance = 5;
-        public const float c_AnimalRetakeCooldown = 10;
+        public const float c_AnimalsRetakeMinDistance = 25f;
+        public const float c_AnimalRetakeCooldown = 15;
+        public const float c_AnimalsRelayInterval = 0.3f;
         
         public class ServerConfig
         {
@@ -4492,6 +4493,21 @@ namespace SkyCoopServer
                         m_LastUpdated = ServerInstance.m_Timeline.m_ElapsedInGameHours;
                     }
 
+                    if (m_TargetPlayer != -1 && m_RetakeCooldown == 0 && m_AiState != 14)
+                    {
+                        PlayerData Target = ServerInstance.m_PlayersData.GetPlayer(m_TargetPlayer);
+                        if (Target != null && Target.m_Scene == Scene.m_SceneName && Target.m_GamePlayState == PlayerData.GamePlayState.Alive)
+                        {
+                            if (m_TargetPlayer != m_Owner)
+                            {
+                                m_Owner = m_TargetPlayer;
+                                m_RetakeCooldown = c_AnimalRetakeCooldown;
+                                s_Handoffs++;
+                            }
+                            NewClosestPlayer = m_TargetPlayer;
+                        }
+                    }
+
                     if(NewClosestPlayer == -1)
                     {
                         m_Owner = -1;
@@ -4534,35 +4550,44 @@ namespace SkyCoopServer
                 }
 
 
-                if(m_Active && m_Owner != -1 && m_Health > 0) // Проверка на хп ибо там сверху SetActive на тру, и там симуляция кровотечения
-                {
-                    bool IsAurora = false;
-                    if (ServerInstance.m_Weather != null)
-                    {
-                        IsAurora = ServerInstance.m_Weather.IsAurora();
-                    }
-                    string Prefab = GetPrefabName(IsAurora);
+            }
 
-                    foreach (NetPeer peer in peers)
+            public int m_TargetPlayer = -1;
+            DateTime m_LastControlKeepalive = DateTime.MinValue;
+            public static int s_RelayedSyncs = 0;
+            public static int s_RelayedControl = 0;
+            public static int s_Handoffs = 0;
+
+            public void Relay(Server ServerInstance, SceneData Scene)
+            {
+                if (!(m_Active && m_Owner != -1 && m_Health > 0)) return;
+
+                bool IsAurora = ServerInstance.m_Weather != null && ServerInstance.m_Weather.IsAurora();
+                string Prefab = GetPrefabName(IsAurora);
+
+                List<NetPeer> peers = new List<NetPeer>();
+                ServerInstance.m_Instance.GetConnectedPeers(peers);
+                foreach (NetPeer peer in peers)
+                {
+                    PlayerData Player = ServerInstance.GetPlayerDataByNetPeer(peer);
+                    if (Player == null || Player.m_Scene != Scene.m_SceneName) continue;
+
+                    if (Player.m_PlayerID == m_Owner)
                     {
-                        PlayerData Player = ServerInstance.GetPlayerDataByNetPeer(peer);
-                        if (Player != null && Player.m_Scene == Scene.m_SceneName)
+                        if (Player.m_GamePlayState == PlayerData.GamePlayState.Alive && DateTime.UtcNow >= m_LastControlKeepalive)
                         {
-                            if(Player.m_PlayerID == m_Owner)
-                            {
-                                if(Player.m_GamePlayState == PlayerData.GamePlayState.Alive)
-                                {
-                                    ServerSend.SendAnimalControlRequest(peer, Prefab, m_GUID, m_SpawnerGUID, m_Position, m_Rotation, m_AiState, m_IsBleeding, m_Health, m_BleedingMinutes, m_AiStatePrevious, m_SpawnPos);
-                                }
-                            }
-                            else
-                            {
-                                float Distance = Vector3.Distance(m_Position, Player.m_Position);
-                                if(Distance < c_AnimalsSyncDistance)
-                                {
-                                    ServerSend.SendAnimalSync(peer, Prefab, m_GUID, m_SpawnerGUID, m_Position, m_Rotation, m_AnimatorData, m_IsBleeding, m_AiState, m_AiStatePrevious, m_Velocity, m_IsBeingHeld);
-                                }
-                            }
+                            m_LastControlKeepalive = DateTime.UtcNow.AddSeconds(1);
+                            s_RelayedControl++;
+                            ServerSend.SendAnimalControlRequest(peer, Prefab, m_GUID, m_SpawnerGUID, m_Position, m_Rotation, m_AiState, m_IsBleeding, m_Health, m_BleedingMinutes, m_AiStatePrevious, m_SpawnPos);
+                        }
+                    }
+                    else
+                    {
+                        float Distance = Vector3.Distance(m_Position, Player.m_Position);
+                        if (Distance < c_AnimalsSyncDistance)
+                        {
+                            ServerSend.SendAnimalSync(peer, Prefab, m_GUID, m_SpawnerGUID, m_Position, m_Rotation, m_AnimatorData, m_IsBleeding, m_AiState, m_AiStatePrevious, m_Velocity, m_IsBeingHeld, m_TargetPlayer);
+                            s_RelayedSyncs++;
                         }
                     }
                 }

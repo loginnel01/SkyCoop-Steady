@@ -1163,6 +1163,7 @@ namespace SkyCoop
             int PreviousState = Reader.GetInt();
             Vector3 Velocity = Reader.GetVector3Unity();
             bool IsBeingHeld = Reader.GetBool();
+            int TargetPlayer = Reader.GetInt();
 
             AnimalsManager.HandleSync(PrefabName, GUID, SpawnerGUID, Position, Rotation, AnimatorData, IsBleeding, AiState, PreviousState, Velocity, IsBeingHeld);
         }
