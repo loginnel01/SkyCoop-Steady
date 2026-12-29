@@ -377,7 +377,7 @@ namespace SkyCoopServer
             Client.Send(writer, DeliveryMethod.ReliableOrdered);
         }
 
-        public static void SendPickUpGear(NetPeer Client, string GearName, string JSON, bool DropAround = false, float TimeBeingCooked = 0, string CookingResult = "", float Volume = 0, int Style = 0, string GUID = "")
+        public static void SendPickUpGear(NetPeer Client, string GearName, string JSON, bool DropAround = false, float TimeBeingCooked = 0, string CookingResult = "", float Volume = 0, int Style = 0, string GUID = "", float HeatPercent = -1)
         {
             NetDataWriter writer = new NetDataWriter();
             writer.Put((int)Packet.Type.ClientPickUpGear);
@@ -391,6 +391,7 @@ namespace SkyCoopServer
             writer.Put(Volume);
             writer.Put(Style);
             writer.Put(GUID);
+            writer.Put(HeatPercent);
 
             Client.Send(writer, DeliveryMethod.ReliableOrdered);
         }

@@ -889,6 +889,7 @@ namespace SkyCoopServer
             public string m_ProductGUID = "";
 
             public float m_FinishProcessTime = 0;
+            public float m_HeatPercent = -1;
             public float m_DroppedTime = 0;
 
             public void SetCookingSlot(string FireGUID, int SlotIndex)

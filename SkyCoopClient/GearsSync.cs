@@ -50,8 +50,9 @@ namespace SkyCoopClient
             public float m_Volume = 1;
             public int m_Style = 0;
             public string m_GUID = "";
+            public float m_HeatPercent = -1;
 
-            public GearPickedElement(string gearName, string json, bool dropAround = false, bool spawnLoaded = false, float timebeingcooked = 0, string cookingresult = "", float volume = 1, int style = 0, string GUID = "")
+            public GearPickedElement(string gearName, string json, bool dropAround = false, bool spawnLoaded = false, float timebeingcooked = 0, string cookingresult = "", float volume = 1, int style = 0, string GUID = "", float heatPercent = -1)
             {
                 m_GearName = gearName;
                 m_JSON = json;
@@ -62,6 +63,7 @@ namespace SkyCoopClient
                 m_Volume = volume;
                 m_Style = style;
                 m_GUID = GUID;
+                m_HeatPercent = heatPercent;
 
                 if(m_Style == -1)
                 {
@@ -837,6 +839,12 @@ namespace SkyCoopClient
                 int Style = 0;
                 string CookpotGUID = "";
                 float TimeFinishAt = 0;
+                float HeatPercent = -1f;
+
+                if (gear.m_FoodItem)
+                {
+                    HeatPercent = gear.m_FoodItem.m_HeatPercent;
+                }
 
                 if (gear.m_FlareItem)
                 {
@@ -1012,7 +1020,7 @@ namespace SkyCoopClient
 
                 if (ModMain.Client.m_IsReady && ModMain.Client.m_Rules.m_CanDropItems)
                 {
-                    ClientSend.SendGear(gear.name, v3, rot, JSON, NormalizedCondition, Style, FireGUID, CookingSlotIndex, CookingResult, Volume, BeingCookedTime, CookpotGUID, TimeFinishAt);
+                    ClientSend.SendGear(gear.name, v3, rot, JSON, NormalizedCondition, Style, FireGUID, CookingSlotIndex, CookingResult, Volume, BeingCookedTime, CookpotGUID, TimeFinishAt, HeatPercent);
                 }
 
                 if (total < 2)
@@ -1403,6 +1411,11 @@ namespace SkyCoopClient
 
             Post_Deserialize:
 
+                if (Gi.m_FoodItem && Data.m_HeatPercent >= 0f)
+                {
+                    Gi.m_FoodItem.m_HeatPercent = Data.m_HeatPercent;
+                }
+
                 if (Data.m_DropAround)
                 {
                     Gi.StickToGroundAtPlayerFeet(GameManager.GetPlayerTransform().position);
@@ -1496,7 +1509,7 @@ namespace SkyCoopClient
                             CookedState CookingState = GetCookingState(Gi, Data.m_TimeBeingCooked, Gi.m_FoodItem.m_CaloriesRemaining);
                             if (CookingState == CookedState.Cooked)
                             {
-                                Gi.m_FoodItem.m_HeatPercent = 100;
+                                Gi.m_FoodItem.m_HeatPercent = Data.m_HeatPercent >= 0f ? Data.m_HeatPercent : 100f;
                                 if (Gi.m_FoodItem.m_NumTimesHeatedUp == 0)
                                 {
                                     GameManager.GetSkillsManager().IncrementPointsAndNotify(SkillType.Cooking, 1, SkillsManager.PointAssignmentMode.AssignOnlyInSandbox);

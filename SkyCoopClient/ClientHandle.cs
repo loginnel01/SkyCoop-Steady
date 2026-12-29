@@ -364,7 +364,8 @@ namespace SkyCoop
                 float Volume = Reader.GetFloat();
                 int Style = Reader.GetInt();
                 string GUID = Reader.GetString();
-                GearsSync.HandleGearPickUp(new GearsSync.GearPickedElement(GearName, JSON, DropAround, false, TimeBeingCooked, CookingResult, Volume, Style, GUID));
+                float HeatPercent = Reader.GetFloat();
+                GearsSync.HandleGearPickUp(new GearsSync.GearPickedElement(GearName, JSON, DropAround, false, TimeBeingCooked, CookingResult, Volume, Style, GUID, HeatPercent));
             }
             else
             {

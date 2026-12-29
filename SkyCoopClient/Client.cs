@@ -412,10 +412,10 @@ namespace SkyCoop
             s_ReconnectAttempts++;
             Diag.Reconnects++;
             Logger.Log(ConsoleColor.Yellow, $"[net] reconnect attempt {s_ReconnectAttempts}/{k_MaxReconnectAttempts} to {s_LastIp}:{s_LastPort}");
-            MenuHook.DoPleaseWait("Connection lost", $"Reconnecting, attempt {s_ReconnectAttempts} of {k_MaxReconnectAttempts}...");
             s_Reconnecting = true;
             ModMain.Client.ConnectToServer(s_LastIp, s_LastPort, s_LastKey);
             s_Reconnecting = false;
+            MenuHook.DoPleaseWait("Connection lost", $"Reconnecting, attempt {s_ReconnectAttempts} of {k_MaxReconnectAttempts} to {s_LastIp}:{s_LastPort}...");
         }
 
         public void ConnectToServer(string ip, int port, string key = Packet.c_Key)

@@ -491,7 +491,7 @@ namespace SkyCoopServer
             return null;
         }
 
-        public AddedGearData AddGear(string SceneName, string GearName, Vector3 Position, Quaternion Rotation, string JSON, float Condition, int Style, bool DroppedByPlayer, string FireGUID = "", int CookingSlot = -1, string RecipeResult = "", float Volume = 0, float TimeBeingCooked = 0, string CookpotGUID = "", string SpawnerGUID = "", float FinishProcessAt = 0)
+        public AddedGearData AddGear(string SceneName, string GearName, Vector3 Position, Quaternion Rotation, string JSON, float Condition, int Style, bool DroppedByPlayer, string FireGUID = "", int CookingSlot = -1, string RecipeResult = "", float Volume = 0, float TimeBeingCooked = 0, string CookpotGUID = "", string SpawnerGUID = "", float FinishProcessAt = 0, float HeatPercent = -1)
         {
             string NewGUID = Guid.NewGuid().ToString();
 
@@ -527,6 +527,7 @@ namespace SkyCoopServer
 
             DataContainer.m_Data.m_SpawnerGUID = SpawnerGUID;
             DataContainer.m_Visual.m_FinishProcessTime = FinishProcessAt;
+            DataContainer.m_Visual.m_HeatPercent = HeatPercent;
             if(m_ServerInstance != null && m_ServerInstance.m_Timeline != null)
             {
                 DataContainer.m_Visual.m_DroppedTime = m_ServerInstance.m_Timeline.m_ElapsedInGameHours;

@@ -238,6 +238,7 @@ namespace SkyCoopServer
 
             Writer.Put(Visual.m_BeingCookedTime);
             Writer.Put(Visual.m_FinishProcessTime);
+            Writer.Put(Visual.m_HeatPercent);
         }
 
         public static DataStr.GearDataVisual GetGearVisual(this NetDataReader Reader)
@@ -269,6 +270,7 @@ namespace SkyCoopServer
 
             Visual.m_BeingCookedTime = Reader.GetFloat();
             Visual.m_FinishProcessTime = Reader.GetFloat();
+            Visual.m_HeatPercent = Reader.GetFloat();
 
             return Visual;
         }

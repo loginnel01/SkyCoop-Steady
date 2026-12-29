@@ -334,6 +334,7 @@ namespace SkyCoopServer
             }
 
             float TimeFinish = Reader.GetFloat();
+            float HeatPercent = Reader.GetFloat();
 
 
             SkyCoopServer.Logger.Log(ConsoleColor.Green, $"ServerHandle.ClientSendGear {GearName} FireGUID {FireGUID} CookingSlot {CookingSlotIndex} CookpotGUID {CookpotGUID}");
@@ -346,7 +347,7 @@ namespace SkyCoopServer
                 {
                     // Слот занят, делаем рефанд
                     SkyCoopServer.Logger.Log(ConsoleColor.Yellow, $"CookingSlot {CookingSlotIndex} is busy, refunding gear");
-                    ServerSend.SendPickUpGear(Client, GearName, JSON, true, BeingCooked, RecipeResult, Volume);
+                    ServerSend.SendPickUpGear(Client, GearName, JSON, true, BeingCooked, RecipeResult, Volume, 0, "", HeatPercent);
                     return;
                 }
             }
@@ -359,12 +360,12 @@ namespace SkyCoopServer
                 {
                     // Слот занят, делаем рефанд
                     SkyCoopServer.Logger.Log(ConsoleColor.Yellow, $"CookingPot {CookpotGUID} is busy, refunding gear");
-                    ServerSend.SendPickUpGear(Client, GearName, JSON, true, BeingCooked, RecipeResult, Volume);
+                    ServerSend.SendPickUpGear(Client, GearName, JSON, true, BeingCooked, RecipeResult, Volume, 0, "", HeatPercent);
                     return;
                 }
             }
 
-            ScenesDataManager.AddedGearData AddGearResult = ServerInstance.m_ScenesData.AddGear(ServerInstance.GetPlayerDataByNetPeer(Client).m_Scene, GearName, Position, Rotation, JSON, NormalizedCondition, Style, true, FireGUID, CookingSlotIndex, RecipeResult, Volume, BeingCooked, CookpotGUID, "", TimeFinish);
+            ScenesDataManager.AddedGearData AddGearResult = ServerInstance.m_ScenesData.AddGear(ServerInstance.GetPlayerDataByNetPeer(Client).m_Scene, GearName, Position, Rotation, JSON, NormalizedCondition, Style, true, FireGUID, CookingSlotIndex, RecipeResult, Volume, BeingCooked, CookpotGUID, "", TimeFinish, HeatPercent);
 
             if(!string.IsNullOrEmpty(AddGearResult.FireGUID))
             {
@@ -377,7 +378,7 @@ namespace SkyCoopServer
                 {
                     SkyCoopServer.Logger.Log(ConsoleColor.Red, $"Gear expected to be added to fire, but it did not happend, deleting gear from server and doing refund!");
                     DataStr.GearDataContainer RefundGear = ServerInstance.m_ScenesData.GetGear(ServerInstance.GetPlayerDataByNetPeer(Client).m_Scene, AddGearResult.GUID, true, Client);
-                    ServerSend.SendPickUpGear(Client, RefundGear.m_Visual.m_GearName, RefundGear.m_Data.m_JSON, true, BeingCooked, RecipeResult, Volume, Style, RefundGear.m_Data.m_GUID);
+                    ServerSend.SendPickUpGear(Client, RefundGear.m_Visual.m_GearName, RefundGear.m_Data.m_JSON, true, BeingCooked, RecipeResult, Volume, Style, RefundGear.m_Data.m_GUID, RefundGear.m_Visual.m_HeatPercent);
                 }
             }
         }
@@ -426,7 +427,7 @@ namespace SkyCoopServer
 
                     if (ProductData != null)
                     {
-                        ServerSend.SendPickUpGear(Client, ProductData.m_Visual.m_GearName, ProductData.m_Data.m_JSON, true, GearData.m_Visual.m_BeingCookedTime, ProductData.m_Visual.m_CookingResult, ProductData.m_Visual.m_Volume, ProductData.m_Visual.m_Style, ProductData.m_Data.m_GUID);
+                        ServerSend.SendPickUpGear(Client, ProductData.m_Visual.m_GearName, ProductData.m_Data.m_JSON, true, GearData.m_Visual.m_BeingCookedTime, ProductData.m_Visual.m_CookingResult, ProductData.m_Visual.m_Volume, ProductData.m_Visual.m_Style, ProductData.m_Data.m_GUID, GearData.m_Visual.m_HeatPercent);
                         ServerInstance.m_ScenesData.RemoveGear(ServerInstance.GetPlayerDataByNetPeer(Client).m_Scene, ProductData.m_Visual.m_GUID, Client);
                         return;
                     }
