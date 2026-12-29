@@ -239,7 +239,9 @@ namespace SkyCoop
             if (Client != null && Client.m_IsReady && Time.realtimeSinceStartup - PlayersManager.s_LastPingLog >= 20f)
             {
                 PlayersManager.s_LastPingLog = Time.realtimeSinceStartup;
-                SkyCoopServer.Diag.ClientSummary(Client.m_Instance, Client.m_LastPing);
+                SkyCoopServer.Diag.ClientSummary(Client.m_Instance, Client.m_LastPing, SkyCoopClient.PeerMesh.s_Sent, SkyCoopClient.PeerMesh.s_Recv);
+                SkyCoopClient.PeerMesh.s_Sent = 0;
+                SkyCoopClient.PeerMesh.s_Recv = 0;
             }
 
             if (IsGameplayScene() && !GameManager.s_IsGameplaySuspended)

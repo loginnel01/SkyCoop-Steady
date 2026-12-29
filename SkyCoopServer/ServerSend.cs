@@ -1322,6 +1322,24 @@ namespace SkyCoopServer
 
             Client.Send(writer, DeliveryMethod.ReliableOrdered);
         }
+        public static void SendMeshPeers(NetPeer Client, int Token, List<(int Id, string Ip)> Peers)
+        {
+            NetDataWriter writer = new NetDataWriter();
+            writer.Put((int)Packet.Type.ServerMeshPeers);
+            writer.Put(Token);
+            writer.Put(Peers.Count);
+            foreach ((int Id, string Ip) in Peers)
+            {
+                writer.Put(Id);
+                writer.Put(Ip ?? "");
+            }
+
+            if (Client != null)
+            {
+                Client.Send(writer, DeliveryMethod.ReliableOrdered);
+            }
+        }
+
         public static void SendAnimalSync(NetPeer Client, string Prefab, string GUID, string SpawnerGUID, Vector3 Position, Quaternion Rotation, AnimatorData AnimatorData, bool IsBleeding, int AiState, int AiStatePrevious, Vector3 Velocity, bool BeingHeld, int TargetPlayer = -1)
         {
             NetDataWriter writer = new NetDataWriter();

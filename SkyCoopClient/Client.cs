@@ -108,6 +108,7 @@ namespace SkyCoop
             { (int)Packet.Type.ClientWaterSourceInteraction, ClientHandle.ClientWaterSourceInteraction },
             { (int)Packet.Type.ServerAnimalControlRequest, ClientHandle.ServerAnimalControlRequest },
             { (int)Packet.Type.ClientAnimalControlReply, ClientHandle.ClientAnimalControlReply },
+            { (int)Packet.Type.ServerMeshPeers, ClientHandle.ServerMeshPeers },
             { (int)Packet.Type.ServerAnimalRemoved, ClientHandle.ServerAnimalRemoved },
             { (int)Packet.Type.ClientAnimalDamage, ClientHandle.ClientAnimalDamage },
             { (int)Packet.Type.ClientAnimalAddArrow, ClientHandle.ClientAnimalAddArrow },
@@ -430,6 +431,7 @@ namespace SkyCoop
                 s_NextReconnectAt = DateTime.MinValue;
             }
             Diag.Net($"connecting to {ip}:{port}" + (s_Reconnecting ? " (reconnect)" : ""));
+            SkyCoopClient.PeerMesh.Start();
             MenuHook.DoPleaseWait("Connecting...", "Trying to connect to "+ip+":"+port);
             Logger.Log($"Trying to connect to {ip}:{port} with key: {key}");
             Logger.Log("m_Instance.DisconnectTimeout "+ m_Instance.DisconnectTimeout);

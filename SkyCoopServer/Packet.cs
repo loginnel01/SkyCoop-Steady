@@ -114,6 +114,7 @@ namespace SkyCoopServer
             ClientAnimalCorpse,
             ClientTransform,
             ClientVehicleSeatResult,
+            ServerMeshPeers,
         }
 
         public enum SquadResponce

@@ -34,10 +34,10 @@ namespace SkyCoopServer
             DataStr.AnimalEntity.s_Handoffs = 0;
         }
 
-        public static void ClientSummary(NetManager manager, int ping)
+        public static void ClientSummary(NetManager manager, int ping, long MeshSent, long MeshRecv)
         {
             if (!Enabled) return;
-            Logger.Log(ConsoleColor.Cyan, $"[diag] client {Stats(manager, s_Client)} ping={ping}ms reconnects={Reconnects}");
+            Logger.Log(ConsoleColor.Cyan, $"[diag] client {Stats(manager, s_Client)} ping={ping}ms meshOut={MeshSent} meshIn={MeshRecv} reconnects={Reconnects}");
         }
 
         public static void Net(string msg)

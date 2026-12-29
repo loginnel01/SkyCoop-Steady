@@ -718,24 +718,40 @@ namespace SkyCoop
         }
         public static void SendAnimalSync(string GUID, Vector3 Position, Quaternion Rotation, int AitState, Animator Animator, bool IsBleeding, float Health, float BleedingOutMinutes, int PreviousState, Vector3 Velocity, float DeathOfBleedingMinutes, bool IsHolding, int TargetPlayer = -1)
         {
-            NetDataWriter writer = new NetDataWriter();
-            writer.Put((int)Packet.Type.ClientAnimalControlReply);
+            void Write(NetDataWriter w)
+            {
+                w.Put((int)Packet.Type.ClientAnimalControlReply);
+                w.Put(GUID);
+                w.Put(Position);
+                w.Put(Rotation);
+                w.Put(AitState);
+                w.PutAnimator(Animator);
+                w.Put(IsBleeding);
+                w.Put(Health);
+                w.Put(BleedingOutMinutes);
+                w.Put(PreviousState);
+                w.Put(Velocity);
+                w.Put(DeathOfBleedingMinutes);
+                w.Put(IsHolding);
+                w.Put(TargetPlayer);
+            }
 
-            writer.Put(GUID);
-            writer.Put(Position);
-            writer.Put(Rotation);
-            writer.Put(AitState);
-            writer.PutAnimator(Animator);
-            writer.Put(IsBleeding);
-            writer.Put(Health);
-            writer.Put(BleedingOutMinutes);
-            writer.Put(PreviousState);
-            writer.Put(Velocity);
-            writer.Put(DeathOfBleedingMinutes);
-            writer.Put(IsHolding);
-            writer.Put(TargetPlayer);
+            NetDataWriter HostWriter = new NetDataWriter();
+            Write(HostWriter);
+            SendToHost(HostWriter);
 
-            SendToHost(writer);
+            int MyId = ModMain.Client.GetMyId();
+            foreach (Comps.NetworkPlayer P in PlayersManager.s_Players)
+            {
+                if (P == null || P.m_PlayerID < 0 || P.m_PlayerID == MyId) continue;
+                if (!P.gameObject.activeSelf) continue;
+                if (Vector3.Distance(Position, P.m_Position) > DataStr.c_AnimalsSyncDistance) continue;
+
+                NetDataWriter MeshWriter = new NetDataWriter();
+                MeshWriter.Put(SkyCoopClient.PeerMesh.s_Token);
+                Write(MeshWriter);
+                SkyCoopClient.PeerMesh.SendAnimalSync(MeshWriter, P.m_PlayerID);
+            }
         }
 
         public static void SendAnimalSpawnCheat(string Prefab, Vector3 Position)

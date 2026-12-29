@@ -498,8 +498,39 @@ namespace SkyCoopServer
             }
         }
 
+        public int m_MeshToken = 0;
+        int m_MeshPeersTick = 0;
+
+        public void BroadcastMeshPeers()
+        {
+            if (m_Instance == null || !m_IsReady) return;
+
+            List<NetPeer> peers = new List<NetPeer>();
+            m_Instance.GetConnectedPeers(peers);
+            List<(int Id, string Ip)> Entries = new List<(int Id, string Ip)>();
+            foreach (NetPeer Peer in peers)
+            {
+                DataStr.PlayerData Player = GetPlayerDataByNetPeer(Peer);
+                if (Player == null) continue;
+                string Ip = Peer.Address.ToString();
+                if (Ip.StartsWith("127.") || Ip == "::1") Ip = "";
+                Entries.Add((Player.m_PlayerID, Ip));
+            }
+            foreach (NetPeer Peer in peers)
+            {
+                ServerSend.SendMeshPeers(Peer, m_MeshToken, Entries);
+            }
+        }
+
         public void EverySecond()
         {
+            m_MeshPeersTick++;
+            if (m_MeshPeersTick >= 5)
+            {
+                m_MeshPeersTick = 0;
+                BroadcastMeshPeers();
+            }
+
             //SkyCoopServer.Logger.Log("EverySecond");
             if(m_Rules != null)
             {
@@ -704,6 +735,7 @@ namespace SkyCoopServer
 
         public void StartServer(int port = c_DefaultPort, int maxPlayers = 10, string key = Packet.c_Key)
         {
+            m_MeshToken = Random.Shared.Next(1, int.MaxValue);
             ChangeGameMode(m_Config.m_GameMode);
 
             m_NetworkHelper = new NetworkHelper(port, "SkyCoopServer");

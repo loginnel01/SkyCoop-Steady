@@ -1152,6 +1152,11 @@ namespace SkyCoop
         }
         public static void ClientAnimalControlReply(NetDataReader Reader)
         {
+            ParseAnimalSync(Reader);
+        }
+
+        public static void ParseAnimalSync(NetDataReader Reader)
+        {
             string PrefabName = Reader.GetString();
             string GUID = Reader.GetString();
             string SpawnerGUID = Reader.GetString();
@@ -1166,6 +1171,19 @@ namespace SkyCoop
             int TargetPlayer = Reader.GetInt();
 
             AnimalsManager.HandleSync(PrefabName, GUID, SpawnerGUID, Position, Rotation, AnimatorData, IsBleeding, AiState, PreviousState, Velocity, IsBeingHeld);
+        }
+        public static void ServerMeshPeers(NetDataReader Reader)
+        {
+            int Token = Reader.GetInt();
+            int Count = Reader.GetInt();
+            List<(int Id, string Ip)> Entries = new List<(int Id, string Ip)>();
+            for (int i = 0; i < Count; i++)
+            {
+                int Id = Reader.GetInt();
+                string Ip = Reader.GetString();
+                Entries.Add((Id, Ip));
+            }
+            PeerMesh.UpdatePeers(Token, Entries);
         }
         public static void ServerAnimalRemoved(NetDataReader Reader)
         {
