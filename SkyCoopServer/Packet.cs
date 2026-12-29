@@ -113,6 +113,7 @@ namespace SkyCoopServer
             ClientRequestAnimalArrows,
             ClientAnimalCorpse,
             ClientTransform,
+            ClientVehicleSeatResult,
         }
 
         public enum SquadResponce

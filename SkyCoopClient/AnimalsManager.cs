@@ -136,7 +136,7 @@ namespace SkyCoopClient
                         Ai.m_CurrentHP = 0;
                         if (Ai.m_BodyHarvest)
                         {
-                            Ai.m_BodyHarvest.enabled = false;
+                            Ai.m_BodyHarvest.enabled = true;
                         }
                         Ai.m_Animator.SetBool(Ai.m_AnimParameter_Dead, true);
                         Ai.m_Animator.SetInteger(Ai.m_AnimParameter_DamageSide, 1);

@@ -688,10 +688,14 @@ namespace SkyCoopServer
                     {
                         if (OtherData.m_CarSeat == GUID)
                         {
+                            Diag.Net($"vehicle seat {GUID} refused for player {Client.Id}: taken by player {Peer.Id}");
+                            ServerSend.SendVehicleSeatResult(Client, false);
                             return;
                         }
                         if (OtherData.m_InteractionGUID == GUID)
                         {
+                            Diag.Net($"vehicle seat {GUID} refused for player {Client.Id}: player {Peer.Id} is interacting with it");
+                            ServerSend.SendVehicleSeatResult(Client, false);
                             return;
                         }
                     }
@@ -699,6 +703,11 @@ namespace SkyCoopServer
             }
             ServerInstance.m_PlayersData.SetPlayerCarSeatGUID(Player, GUID);
             ServerInstance.m_PlayersData.SetPlayerInteractionGUID(Player, "");
+            if (!string.IsNullOrEmpty(GUID))
+            {
+                Diag.Net($"player {Client.Id} took vehicle seat {GUID}");
+            }
+            ServerSend.SendVehicleSeatResult(Client, true);
         }
         public static void ClientInVehicle(NetPeer Client, NetDataReader Reader, Server ServerInstance)
         {

@@ -13,6 +13,10 @@ namespace SkyCoopClient
         {
             public static bool Prefix()
             {
+                if (!SteamAPI.IsSteamRunning())
+                {
+                    return false;
+                }
                 SteamFriends.SetRichPresence("status_value", "Sky Co-op Reborn");
                 SteamFriends.SetRichPresence("steam_display", "#Status");
 

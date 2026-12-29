@@ -83,6 +83,10 @@ namespace SkyCoop
             PlayersManager.InitilizePlayers(CFG.m_MaxPlayers);
 
             ModMain.Client.m_IsReady = true;
+            Client.s_WasConnected = true;
+            Client.s_ReconnectAttempts = 0;
+            Client.s_NextReconnectAt = DateTime.MinValue;
+            Diag.Connections++;
             ModMain.Client.ProcessAllDelayedPackages();
             MenuHook.RemovePleaseWait();
             ModMain.SetupSurvivalSettings(CFG.m_ExperienceMode, CFG.m_Seed, CFG.m_SceneToSpawn);
@@ -160,6 +164,21 @@ namespace SkyCoop
                 Player.SetTransform(Position, Rotation);
                 Player.SetTilt(Tilt);
             }
+        }
+
+        public static void ClientVehicleSeatResult(NetDataReader Reader)
+        {
+            bool Success = Reader.GetBool();
+            if (Success) return;
+
+            PlayerInVehicle PV = GameManager.GetPlayerInVehicle();
+            if (PV != null && PV.m_InVehicle)
+            {
+                PlayersManager.ExitVehicleForced();
+            }
+            GameAudioManager.PlayGUIError();
+            HUDMessage.AddMessage("Seat is taken by another player", true, true);
+            SkyCoopServer.Diag.Net("vehicle seat refused by host, left the vehicle");
         }
 
         public static void ClientSceneNotification(NetDataReader Reader)

@@ -136,6 +136,65 @@ namespace SkyCoop
             DebugGUI.Render();
         }
 
+        static float s_StuckLapse = 0f;
+        static float s_StuckWindow = 0f;
+        static float s_LastProgress = -1f;
+        const float k_StuckLapseSeconds = 20f;
+        const float k_StuckWindowSeconds = 40f;
+
+        static void TickWatchdog()
+        {
+            if (!IsMultiplayer() || GameManager.s_IsGameplaySuspended) return;
+            float dt = Time.unscaledDeltaTime;
+
+            try
+            {
+                TimeOfDay Tod = GameManager.GetTimeOfDayComponent();
+                if (Tod != null && Tod.IsTimeLapseActive() && !PlayersManager.IsCurrentWorking())
+                {
+                    s_StuckLapse += dt;
+                    if (s_StuckLapse >= k_StuckLapseSeconds)
+                    {
+                        s_StuckLapse = 0f;
+                        SkyCoopServer.Diag.Net("stuck time lapse ended by watchdog");
+                        Tod.TimeLapseEnd();
+                    }
+                }
+                else
+                {
+                    s_StuckLapse = 0f;
+                }
+
+                Panel_Inventory_Examine Panel = InterfaceManager.GetPanel<Panel_Inventory_Examine>();
+                if (Panel == null || Panel.m_ActionInProgressWindow == null || !Panel.m_ActionInProgressWindow.activeSelf)
+                {
+                    s_StuckWindow = 0f;
+                    s_LastProgress = -1f;
+                    return;
+                }
+                float Progress = Panel.m_ElapsedProgressBarSeconds;
+                if (s_LastProgress >= 0f && Mathf.Abs(Progress - s_LastProgress) < 0.001f)
+                {
+                    s_StuckWindow += dt;
+                    if (s_StuckWindow >= k_StuckWindowSeconds)
+                    {
+                        s_StuckWindow = 0f;
+                        SkyCoopServer.Diag.Net("frozen progress window closed by watchdog");
+                        Panel.Enable(false);
+                    }
+                }
+                else
+                {
+                    s_StuckWindow = 0f;
+                }
+                s_LastProgress = Progress;
+            }
+            catch (Exception e)
+            {
+                SkyCoopServer.Diag.Net("watchdog skipped a frame: " + e.Message);
+            }
+        }
+
         public override void OnFixedUpdate()
         {
             base.OnFixedUpdate();
@@ -172,6 +231,10 @@ namespace SkyCoop
             CanvasUI.Update();
 
             GearsSync.UpdateBurningLamps();
+
+            SkyCoop.Client.TickReconnect();
+            MenuHook.TickDisconnectPopup();
+            TickWatchdog();
 
             if (Client != null && Client.m_IsReady && Time.realtimeSinceStartup - PlayersManager.s_LastPingLog >= 20f)
             {

@@ -81,6 +81,7 @@ namespace SkyCoop
             { (int)Packet.Type.ServerRequestSquadHealth, ClientHandle.ServerRequestSquadHealth },
             { (int)Packet.Type.ClientTilt, ClientHandle.ClientTilt },
             { (int)Packet.Type.ClientTransform, ClientHandle.ClientTransform },
+            { (int)Packet.Type.ClientVehicleSeatResult, ClientHandle.ClientVehicleSeatResult },
             { (int)Packet.Type.ServerSquadEliminated, ClientHandle.ServerSquadEliminated },
             { (int)Packet.Type.ServerGearSpawnerMarker, ClientHandle.ServerGearSpawnerMarker },
             { (int)Packet.Type.ServerSquadMemberLeft, ClientHandle.ServerSquadMemberLeft },
@@ -226,6 +227,13 @@ namespace SkyCoop
                     }
                 }
                 Logger.Log(ConsoleColor.Red, $"Disconnect reason: {message}");
+                bool Reconnect = ShouldReconnect(message.Reason);
+                if (Reconnect)
+                {
+                    s_NextReconnectAt = DateTime.UtcNow.AddSeconds(k_ReconnectDelaySeconds * (s_ReconnectAttempts + 1));
+                    Diag.Net($"unexpected disconnect ({message.Reason}), reconnect {s_ReconnectAttempts + 1}/{k_MaxReconnectAttempts} in {k_ReconnectDelaySeconds * (s_ReconnectAttempts + 1):0} s");
+                }
+                Diag.Disconnects++;
                 m_IsReady = false;
                 PlayersManager.DestoryPlayers();
                 m_Instance.Stop();
@@ -238,8 +246,15 @@ namespace SkyCoop
                 }
                 Dispose();
                 ModMain.Client = new Client();
-                MenuHook.RemovePleaseWait();
-                MenuHook.OnDisconnected(Message);
+                if (Reconnect)
+                {
+                    MenuHook.DoPleaseWait("Connection lost", "Reconnecting...");
+                }
+                else
+                {
+                    MenuHook.RemovePleaseWait();
+                    MenuHook.OnDisconnected(Message);
+                }
                 if (uConsole.m_Instance == null)
                 {
                     DebugConsole.ReimplementConsole();
@@ -340,8 +355,81 @@ namespace SkyCoop
             ConnectToServer(IP, Port);
         }
 
+        public const int k_MaxReconnectAttempts = 5;
+        public const float k_ReconnectDelaySeconds = 3f;
+        public static string s_LastIp = "";
+        public static int s_LastPort;
+        public static string s_LastKey = "";
+        public static bool s_Reconnecting = false;
+        public static bool s_WasConnected = false;
+        public static int s_ReconnectAttempts = 0;
+        public static DateTime s_NextReconnectAt = DateTime.MinValue;
+
+        public static bool ShouldReconnect(DisconnectReason Reason)
+        {
+            if (!s_WasConnected || string.IsNullOrEmpty(s_LastIp)) return false;
+            switch (Reason)
+            {
+                case DisconnectReason.DisconnectPeerCalled:
+                case DisconnectReason.RemoteConnectionClose:
+                case DisconnectReason.InvalidProtocol:
+                case DisconnectReason.ConnectionRejected:
+                case DisconnectReason.PeerNotFound:
+                    return false;
+                default:
+                    return true;
+            }
+        }
+
+        public static void TickReconnect()
+        {
+            if (ModMain.Client == null) return;
+
+            if (ModMain.Client.m_IsReady)
+            {
+                if (!s_WasConnected)
+                {
+                    s_WasConnected = true;
+                    s_ReconnectAttempts = 0;
+                    s_NextReconnectAt = DateTime.MinValue;
+                }
+                return;
+            }
+
+            if (s_NextReconnectAt == DateTime.MinValue || DateTime.UtcNow < s_NextReconnectAt) return;
+            s_NextReconnectAt = DateTime.MinValue;
+
+            if (s_ReconnectAttempts >= k_MaxReconnectAttempts)
+            {
+                Logger.Log(ConsoleColor.Red, $"[net] reconnect to {s_LastIp}:{s_LastPort} gave up after {s_ReconnectAttempts} attempts");
+                s_ReconnectAttempts = 0;
+                s_WasConnected = false;
+                MenuHook.RemovePleaseWait();
+                MenuHook.OnDisconnected("Connection lost, " + k_MaxReconnectAttempts + " reconnect attempts failed");
+                return;
+            }
+
+            s_ReconnectAttempts++;
+            Diag.Reconnects++;
+            Logger.Log(ConsoleColor.Yellow, $"[net] reconnect attempt {s_ReconnectAttempts}/{k_MaxReconnectAttempts} to {s_LastIp}:{s_LastPort}");
+            MenuHook.DoPleaseWait("Connection lost", $"Reconnecting, attempt {s_ReconnectAttempts} of {k_MaxReconnectAttempts}...");
+            s_Reconnecting = true;
+            ModMain.Client.ConnectToServer(s_LastIp, s_LastPort, s_LastKey);
+            s_Reconnecting = false;
+        }
+
         public void ConnectToServer(string ip, int port, string key = Packet.c_Key)
         {
+            if (!s_Reconnecting)
+            {
+                s_LastIp = ip;
+                s_LastPort = port;
+                s_LastKey = key;
+                s_ReconnectAttempts = 0;
+                s_WasConnected = false;
+                s_NextReconnectAt = DateTime.MinValue;
+            }
+            Diag.Net($"connecting to {ip}:{port}" + (s_Reconnecting ? " (reconnect)" : ""));
             MenuHook.DoPleaseWait("Connecting...", "Trying to connect to "+ip+":"+port);
             Logger.Log($"Trying to connect to {ip}:{port} with key: {key}");
             Logger.Log("m_Instance.DisconnectTimeout "+ m_Instance.DisconnectTimeout);

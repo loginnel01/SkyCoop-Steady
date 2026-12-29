@@ -284,12 +284,40 @@ namespace SkyCoop
             InterfaceManager.GetPanel<Panel_Confirmation>().AddConfirmation(Panel_Confirmation.ConfirmationType.Confirm, TextLocID, Panel_Confirmation.ButtonLayout.Button_2, DisconnectLocID, "GAMEPLAY_Cancel", Panel_Confirmation.Background.Transperent, new Action(OnDisconnectConfirmed), null);
         }
 
+        public static float s_DisconnectPopupAt = -1f;
+
         public static void OnDisconnected(string Reason = "Unknown")
         {
             RemovePleaseWait();
 
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            s_DisconnectPopupAt = Time.realtimeSinceStartup;
+
             Panel_Confirmation Con = InterfaceManager.GetPanel<Panel_Confirmation>();
             Con.AddConfirmation(Panel_Confirmation.ConfirmationType.ErrorMessage, $"Server shutdown\nReason: {Reason}", Panel_Confirmation.ButtonLayout.Button_1, Panel_Confirmation.Background.Transperent, new Action(OnDisconnectConfirmed), null);
+        }
+
+        public static void TickDisconnectPopup()
+        {
+            if (s_DisconnectPopupAt < 0f) return;
+
+            Panel_Confirmation Con = InterfaceManager.GetPanel<Panel_Confirmation>();
+            if (Con == null || !Con.IsEnabled())
+            {
+                if (Time.realtimeSinceStartup - s_DisconnectPopupAt > 2f) s_DisconnectPopupAt = -1f;
+                return;
+            }
+            if (Time.realtimeSinceStartup - s_DisconnectPopupAt < 0.4f) return;
+
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0))
+            {
+                s_DisconnectPopupAt = -1f;
+                Con.OnConfirm();
+            }
         }
 
         public static void OnJoinConfirm()

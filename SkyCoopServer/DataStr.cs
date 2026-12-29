@@ -4205,7 +4205,13 @@ namespace SkyCoopServer
                 SpawnRegionDifficultySetting Setting = GetDifficulty(DifficultyName);
                 if(Setting != null)
                 {
-                    return Setting.RespawnTime;
+                    const float k_MaxRespawnHours = 240f;
+                    float Respawn = Setting.RespawnTime;
+                    if (float.IsInfinity(Respawn) || float.IsNaN(Respawn) || Respawn > k_MaxRespawnHours)
+                    {
+                        Respawn = k_MaxRespawnHours;
+                    }
+                    return Respawn;
                 }
                 return 0;
             }

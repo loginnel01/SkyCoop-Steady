@@ -611,10 +611,18 @@ namespace SkyCoopServer
             return JsonSerializer.Deserialize<ScenesAnimalSpawns>(JSON, options);
         }
 
+        public static void WriteAllTextAtomic(string Path, string Text)
+        {
+            string Temp = Path + ".tmp";
+            File.WriteAllText(Temp, Text);
+            File.Move(Temp, Path, true);
+        }
+
         public static void SaveSceneToFile(SceneData.SaveData SaveData, Server ServerInstance)
         {
             JsonSerializerOptions Options = new JsonSerializerOptions();
             Options.WriteIndented = true;
+            Options.NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals;
             string JSON = JsonSerializer.Serialize<SceneData.SaveData>(SaveData, Options);
             try
             {
@@ -629,7 +637,7 @@ namespace SkyCoopServer
                     Directory.CreateDirectory($"{s_SaveDirectory}/{SeedName}/Scenes");
                 }
                 
-                File.WriteAllText($"{s_SaveDirectory}/{SeedName}/Scenes/{SaveData.SceneName}", JSON);
+                WriteAllTextAtomic($"{s_SaveDirectory}/{SeedName}/Scenes/{SaveData.SceneName}", JSON);
                 return;
             }
             catch (Exception e)
@@ -674,6 +682,7 @@ namespace SkyCoopServer
         {
             JsonSerializerOptions Options = new JsonSerializerOptions();
             Options.WriteIndented = true;
+            Options.NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals;
             string JSON = JsonSerializer.Serialize<Server.SaveData>(SaveData, Options);
             try
             {
@@ -684,7 +693,7 @@ namespace SkyCoopServer
                     Directory.CreateDirectory($"{s_SaveDirectory}/{SeedName}");
                 }
 
-                File.WriteAllText($"{s_SaveDirectory}/{SeedName}/ServerData", JSON);
+                WriteAllTextAtomic($"{s_SaveDirectory}/{SeedName}/ServerData", JSON);
                 return;
             }
             catch (Exception e)
