@@ -152,7 +152,7 @@ namespace SkyCoop
         {
             m_Listener = new EventBasedNetListener();
             m_Instance = new NetManager(m_Listener);
-            m_Instance.DisconnectTimeout = 15000;
+            m_Instance.DisconnectTimeout = 45000;
             m_Config = new DataStr.ServerConfig();
 
             m_Listener.NetworkErrorEvent += (fromPeer, error) =>

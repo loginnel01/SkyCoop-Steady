@@ -136,7 +136,7 @@ namespace SkyCoopServer
         {
             m_Listener = new EventBasedNetListener();
             m_Instance = new NetManager(m_Listener);
-            m_Instance.DisconnectTimeout = 15000;
+            m_Instance.DisconnectTimeout = 45000;
 
             if(Config == null)
             {
