@@ -80,6 +80,7 @@ namespace SkyCoop
             { (int)Packet.Type.ClientSquadHealth, ClientHandle.ClientSquadHealth },
             { (int)Packet.Type.ServerRequestSquadHealth, ClientHandle.ServerRequestSquadHealth },
             { (int)Packet.Type.ClientTilt, ClientHandle.ClientTilt },
+            { (int)Packet.Type.ClientTransform, ClientHandle.ClientTransform },
             { (int)Packet.Type.ServerSquadEliminated, ClientHandle.ServerSquadEliminated },
             { (int)Packet.Type.ServerGearSpawnerMarker, ClientHandle.ServerGearSpawnerMarker },
             { (int)Packet.Type.ServerSquadMemberLeft, ClientHandle.ServerSquadMemberLeft },

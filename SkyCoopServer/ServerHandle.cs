@@ -46,13 +46,23 @@ namespace SkyCoopServer
         public static void ClientPosition(NetPeer Client, NetDataReader Reader, Server ServerInstance)
         {
             Vector3 Position = Reader.GetVector3();
-            ServerInstance.m_PlayersData.PlayerMoved(Client.Id, Position);
+            ServerInstance.m_PlayersData.PlayerMoved(Client.Id, Position, false);
         }
 
         public static void ClientRotation(NetPeer Client, NetDataReader Reader, Server ServerInstance)
         {
             Quaternion Rotation = Reader.GetQuaternion();
-            ServerInstance.m_PlayersData.PlayerRotated(Client.Id, Rotation);
+            ServerInstance.m_PlayersData.PlayerRotated(Client.Id, Rotation, false);
+        }
+
+        public static void ClientTransform(NetPeer Client, NetDataReader Reader, Server ServerInstance)
+        {
+            Vector3 Position = Reader.GetVector3();
+            Quaternion Rotation = Reader.GetQuaternion();
+            float Tilt = Reader.GetFloat();
+            ServerInstance.m_PlayersData.PlayerMoved(Client.Id, Position, false);
+            ServerInstance.m_PlayersData.PlayerRotated(Client.Id, Rotation, false);
+            ServerInstance.m_PlayersData.PlayerTilted(Client.Id, Tilt, false);
         }
 
         public static void ClientScene(NetPeer Client, NetDataReader Reader, Server ServerInstance)
@@ -1074,7 +1084,7 @@ namespace SkyCoopServer
         public static void ClientTilt(NetPeer Client, NetDataReader Reader, Server ServerInstance)
         {
             float Tilt = Reader.GetFloat();
-            ServerInstance.m_PlayersData.PlayerTilted(Client.Id, Tilt);
+            ServerInstance.m_PlayersData.PlayerTilted(Client.Id, Tilt, false);
         }
 
         public static void ClientRequestPresent(NetPeer Client, NetDataReader Reader, Server ServerInstance)

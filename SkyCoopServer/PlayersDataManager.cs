@@ -128,6 +128,7 @@ namespace SkyCoopServer
                 }
 
                 Player.m_Position = Position;
+                Player.m_TransformDirty = true;
 
                 if (Broadcast)
                 {
@@ -158,6 +159,7 @@ namespace SkyCoopServer
             if (Player != null)
             {
                 Player.m_Rotation = Rotation;
+                Player.m_TransformDirty = true;
 
                 if (Player.m_GamePlayState != PlayerData.GamePlayState.Alive)
                 {
@@ -187,12 +189,47 @@ namespace SkyCoopServer
             }
         }
 
+        public const float k_InterestRadius = 400f;
+        public static int s_FlushedTransforms = 0;
+        public static int s_SkippedByRadius = 0;
+
+        public void FlushTransforms()
+        {
+            if (s_Server == null || m_Players == null) return;
+
+            foreach (DataStr.PlayerData Sender in m_Players)
+            {
+                if (Sender == null || !Sender.m_TransformDirty) continue;
+                Sender.m_TransformDirty = false;
+
+                List<DataStr.PlayerData> Players = GetPlayersOnScene(Sender.m_Scene);
+                foreach (DataStr.PlayerData Receiver in Players)
+                {
+                    if (Receiver.m_PlayerID == Sender.m_PlayerID) continue;
+
+                    if (k_InterestRadius > 0f && Vector3.Distance(Sender.m_Position, Receiver.m_Position) > k_InterestRadius)
+                    {
+                        s_SkippedByRadius++;
+                        continue;
+                    }
+
+                    NetPeer Client = s_Server.GetClient(Receiver.m_PlayerID);
+                    if (Client != null)
+                    {
+                        ServerSend.SendTransform(Client, Sender.m_PlayerID, Sender.m_Position, Sender.m_Rotation, Sender.m_Tilt);
+                        s_FlushedTransforms++;
+                    }
+                }
+            }
+        }
+
         public void PlayerTilted(int Index, float Tilt, bool Broadcast = true)
         {
             DataStr.PlayerData Player = GetPlayer(Index);
             if (Player != null)
             {
                 Player.m_Tilt = Tilt;
+                Player.m_TransformDirty = true;
 
                 if (Player.m_GamePlayState != PlayerData.GamePlayState.Alive)
                 {

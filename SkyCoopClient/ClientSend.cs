@@ -479,6 +479,16 @@ namespace SkyCoop
             SendToHost(writer, DeliveryMethod.Unreliable);
         }
 
+        public static void SendTransform(Vector3 Position, Quaternion Rotation, float Tilt)
+        {
+            NetDataWriter writer = new NetDataWriter();
+            writer.Put((int)Packet.Type.ClientTransform);
+            writer.Put(Position);
+            writer.Put(Rotation);
+            writer.Put(Tilt);
+            SendToHost(writer, DeliveryMethod.Unreliable);
+        }
+
         public static void SendRequestPresent()
         {
             NetDataWriter writer = new NetDataWriter();

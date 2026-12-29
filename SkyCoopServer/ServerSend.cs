@@ -51,6 +51,21 @@ namespace SkyCoopServer
             Client.Send(writer, DeliveryMethod.Unreliable);
         }
 
+        public static void SendTransform(NetPeer Client, int FromClient, Vector3 Position, Quaternion Rotation, float Tilt)
+        {
+            NetDataWriter writer = new NetDataWriter();
+            writer.Put((int)Packet.Type.ClientTransform);
+            writer.Put(FromClient);
+            writer.Put(Position);
+            writer.Put(Rotation);
+            writer.Put(Tilt);
+
+            if (Client != null)
+            {
+                Client.Send(writer, DeliveryMethod.Unreliable);
+            }
+        }
+
         public static void SendPlayerSceneNotification(NetPeer Client, bool Present, int FromClient)
         {
             NetDataWriter writer = new NetDataWriter();

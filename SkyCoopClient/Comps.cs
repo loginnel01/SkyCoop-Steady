@@ -1319,6 +1319,7 @@ namespace SkyCoop
             readonly List<(float t, Vector3 p)> m_PosTrack = new List<(float t, Vector3 p)>();
             readonly List<(float t, Quaternion q)> m_RotTrack = new List<(float t, Quaternion q)>();
             float m_AvgInterval = 0.05f;
+            float m_LoggedDelay = -1f;
             const float k_MinDelay = 0.06f;
             const float k_MaxDelay = 0.40f;
             const float k_HistorySeconds = 2f;
@@ -2445,6 +2446,12 @@ namespace SkyCoop
                         float renderTime = Time.realtimeSinceStartup - delay;
                         if (m_PosTrack.Count > 0) renderPosition = SampleOrExtend(renderTime);
                         if (m_RotTrack.Count > 0) renderRotation = SampleRotation(m_RotTrack, renderTime);
+
+                        if (m_LoggedDelay < 0f || Mathf.Abs(delay - m_LoggedDelay) > m_LoggedDelay * 0.5f)
+                        {
+                            m_LoggedDelay = delay;
+                            SkyCoopServer.Diag.Net($"player {m_PlayerID} updates every {m_AvgInterval * 1000f:0} ms, smoothing delay {delay * 1000f:0} ms");
+                        }
                     }
 
                     Vector3 TargetPosition = renderPosition + GetOffset();

@@ -44,6 +44,8 @@ namespace SkyCoopServer
 
 
         private DateTime s_NextSecondCall;
+        private DateTime s_NextTransformFlush;
+        private DateTime s_NextDiagCall;
         private DateTime s_PreviousTickTime;
         private float s_DeltaTime = 0;
         private int s_AutoSaveSeconds = c_AutoSavePeriod;
@@ -90,6 +92,7 @@ namespace SkyCoopServer
             { (int)Packet.Type.ClientSV_CMD, ServerHandle.ClientSV_CMD },
             { (int)Packet.Type.ClientSquadHealth, ServerHandle.ClientSquadHealth },
             { (int)Packet.Type.ClientTilt, ServerHandle.ClientTilt },
+            { (int)Packet.Type.ClientTransform, ServerHandle.ClientTransform },
             { (int)Packet.Type.ClientRequestPresent, ServerHandle.ClientRequestPresent },
             { (int)Packet.Type.ClientRequestNewSquad, ServerHandle.ClientRequestNewSquad },
             { (int)Packet.Type.ClientRequestLeaveSquad, ServerHandle.ClientRequestLeaveSquad },
@@ -294,6 +297,18 @@ namespace SkyCoopServer
             if (m_Instance != null && m_IsReady)
             {
                 m_Instance.PollEvents();
+
+                if (DateTime.UtcNow >= s_NextTransformFlush)
+                {
+                    s_NextTransformFlush = DateTime.UtcNow.AddMilliseconds(50);
+                    m_PlayersData.FlushTransforms();
+                }
+
+                if (DateTime.UtcNow >= s_NextDiagCall)
+                {
+                    s_NextDiagCall = DateTime.UtcNow.AddSeconds(20);
+                    Diag.ServerSummary(this);
+                }
             }
             if(DateTime.UtcNow >= s_NextSecondCall)
             {

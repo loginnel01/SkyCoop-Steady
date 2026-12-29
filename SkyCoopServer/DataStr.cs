@@ -443,6 +443,7 @@ namespace SkyCoopServer
             public Vector3 m_Position = new Vector3(0, 0, 0);
             public Quaternion m_Rotation = new Quaternion(0, 0, 0, 0);
             public float m_Tilt = 0;
+            public bool m_TransformDirty = false;
 
             public string m_Scene = "";
 

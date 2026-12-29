@@ -359,33 +359,37 @@ namespace SkyCoop
                                 m_LocalPlayerData.m_LastSentRotation = BedRotation;
                                 ClientSend.SendRotation(BedRotation);
                             }
+
+                            if (SendTick)
+                            {
+                                s_LastTransformSend = Time.time;
+                                vp_FPSCamera BedCam = GameManager.GetVpFPSCamera();
+                                if (BedCam && m_LocalPlayerData.m_LastSentTilt != BedCam.transform.localEulerAngles.x)
+                                {
+                                    m_LocalPlayerData.m_LastSentTilt = BedCam.transform.localEulerAngles.x;
+                                    ClientSend.SendTilt(m_LocalPlayerData.m_LastSentTilt);
+                                }
+                            }
                         }
                         else if (SendTick)
                         {
-                            if (m_LocalPlayerData.m_LastSentPosition != T.position)
-                            {
-                                m_LocalPlayerData.m_LastSentPosition = T.position;
-                                ClientSend.SendPosition(T.position);
-                            }
-                            if (m_LocalPlayerData.m_LastSentRotation != T.rotation)
-                            {
-                                m_LocalPlayerData.m_LastSentRotation = T.rotation;
-                                ClientSend.SendRotation(T.rotation);
-                            }
-                        }
-
-                        if (SendTick)
-                        {
                             s_LastTransformSend = Time.time;
 
+                            float Tilt = m_LocalPlayerData.m_LastSentTilt;
                             vp_FPSCamera Cam = GameManager.GetVpFPSCamera();
                             if (Cam)
                             {
-                                if(m_LocalPlayerData.m_LastSentTilt != GameManager.GetVpFPSCamera().transform.localEulerAngles.x)
-                                {
-                                    m_LocalPlayerData.m_LastSentTilt = GameManager.GetVpFPSCamera().transform.localEulerAngles.x;
-                                    ClientSend.SendTilt(m_LocalPlayerData.m_LastSentTilt);
-                                }
+                                Tilt = Cam.transform.localEulerAngles.x;
+                            }
+
+                            if (m_LocalPlayerData.m_LastSentPosition != T.position
+                                || m_LocalPlayerData.m_LastSentRotation != T.rotation
+                                || m_LocalPlayerData.m_LastSentTilt != Tilt)
+                            {
+                                m_LocalPlayerData.m_LastSentPosition = T.position;
+                                m_LocalPlayerData.m_LastSentRotation = T.rotation;
+                                m_LocalPlayerData.m_LastSentTilt = Tilt;
+                                ClientSend.SendTransform(T.position, T.rotation, Tilt);
                             }
                         }
 
