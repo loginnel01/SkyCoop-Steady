@@ -1,33 +1,98 @@
-# Game Version Compatibility
+# SkyCoop-Steady
 
-| Branch | Game Versions | Status |
-|--------|--------------|--------|
-| [Reborn](https://github.com/Filigrani/SkyCoop/tree/Reborn) | 2.60+ | Playable |
-| [BeforeTFTFT](https://github.com/Filigrani/SkyCoop/tree/BeforeTFTFT) | 2.01 – 2.02 | Legacy Version |
-| [main](https://github.com/Filigrani/SkyCoop/tree/main) | — | Legacy codebase (abandoned) |
+Кооперативный мод для The Long Dark 2.60 и 2.61: два-пять игроков через Radmin VPN.
+Форк [SkyCoop Reborn](https://github.com/Filigrani/SkyCoop) (автор Filigrani, лицензия MIT) с правками сети,
+синхронизации и животных. Оригинальный README сохранён как [README.upstream.md](README.upstream.md).
 
-> For setup help, join the [Discord](https://discord.gg/ydmufU2HHj).
+## Что нужно
 
-# SkyCoop Reborn
+- The Long Dark 2.60 или 2.61 (Steam), Windows 10 или 11, 64 бита.
+- **Radmin VPN у всех игроков.** Хост создаёт сеть, остальные к ней подключаются. Адрес хоста для подключения в игре
+  берётся из окна Radmin (вида `26.x.x.x`).
+- Одна и та же версия мода у всех. Протокол пакетов изменён относительно Reborn Public Beta 1, смешивать нельзя.
+- Антивирус и брандмауэр Windows должны разрешать `tld.exe` входящий udp 37866 (установщик добавляет правило).
 
-**Sky Co-op Reborn** is multiplayer mod for [The Long Dark](https://store.steampowered.com/app/305620) game, that powered by [Melon Loader](https://github.com/LavaGang/MelonLoader) by [Lava Gang](https://github.com/LavaGang).
+## Установка
 
-Reborn is not just updated versions of the mod from 2.02 versions of the game but writen by hand from ground up entirely new mod, to support newest versions of the game [The Long Dark](https://store.steampowered.com/app/305620), and latest [Melon Loader](https://github.com/LavaGang/MelonLoader) version.
+### Установщик (рекомендуется)
 
-# FAQ
+1. Скачать `SkyCoopSteadyInstaller.exe` со страницы [релиза](https://github.com/loginnel01/SkyCoop-Steady/releases/tag/steady-v1.0.1).
+2. Запустить от имени администратора.
+3. Указать папку с `tld.exe` (обычно `Steam\steamapps\common\TheLongDark`), выбрать версию `SkyCoop-Steady v1.0.1`, нажать Install.
 
-- Q. **Is reborn made by same team as old mod?**
-	A. Yes
+Установщик ставит MelonLoader 0.7.3, ModComponent, ModSettings, AudioCore, LiteNetLib и сам мод, добавляет правило
+брандмауэра для прямой передачи синка животных. Поверх старого мода ставится без удаления: заменяются только
+`Mods\SkyCoopClient.dll` и `Mods\SkyCoopServer.dll`, остальные файлы совпадают с Reborn Public Beta 1.
 
-- Q. **Is it AI slop?**
-	A. No, mod is written by hand, almost 2 years of work of uneployeed labour was put in to it, you can look at [commits](https://github.com/Filigrani/SkyCoop/commits/Reborn/) to see history of our changes and obserer how reborn step-by-step end up being the modification it is today.
+### Вручную
 
-- Q. **Reborn supports DLCs?**
-	A. Mod suppots playing simultaneously with players who don't have any DLCs, and with owners of Tales From The Far Territory and Iron Road, in any combinations. However, not all the conent of this DLCs is currently 100% synced.
+Для тех, у кого уже стоит Reborn Public Beta 1 через оригинальный установщик: скачать архив релиза
+`SkyCoopSteady-v1.0.1.zip`, заменить в папке `Mods` два файла, `SkyCoopClient.dll` и `SkyCoopServer.dll`.
+Файлы `SkyCoop.modcomponent`, `skycoop` и папка `SkyModData` остаются от релиза. Если в `Mods` лежит
+`SkyCoopSteady.dll` от более ранних опытов, удалить его.
 
-- Q. **Is it 100% complete?**
-	A. No, however major part of the work has already been done. Full list of features will be listed soon.
+### Как играть
 
-More FAQ in our [Discord](https://discord.gg/ydmufU2HHj).
+1. Хост: все подключаются к одной сети Radmin. Хост заходит в игру, меню Multiplayer, Host.
+2. Остальные: Multiplayer, Join, ввести адрес хоста из Radmin (`26.x.x.x`).
+3. При обрыве связи клиент сам пробует переподключиться до пяти раз, в это время на экране «Reconnecting».
 
-We don't own [The Long Dark](https://store.steampowered.com/app/305620)! [The Long Dark](https://store.steampowered.com/app/305620) belong to [Hinterland Studio Inc](https://hinterlandgames.com/).
+### Брандмауэр вручную
+
+Если установщик не смог добавить правило (нет прав администратора), на каждой машине один раз:
+
+```
+netsh advfirewall firewall add rule name="SkyCoop-Steady Mesh" dir=in action=allow protocol=UDP localport=37866
+```
+
+Без правила всё работает через хоста, только синк животных приходит с задержкой на один прыжок.
+
+## Что изменено относительно Reborn Public Beta 1
+
+**Сеть.** Присед, действие, посадка в машину и одежда идут надёжным каналом (в оригинале без гарантий, потерянный
+пакет оставлял застывшую позу или занятую машину). Позиция, поворот и наклон идут одним пакетом без гарантий и не
+чаще 20 раз в секунду (в оригинале каждый кадр надёжным каналом, одна потеря замораживала очередь). Хост пересылает
+снимки раз в 50 мс игрокам той же сцены в радиусе 400 м. Таймаут разрыва 15 с вместо 5. Автопереподключение.
+
+**Движение.** Удалённые игроки интерполируются буфером снимков с адаптивной задержкой и экстраполяцией (алгоритм
+PlayerSync, MIT). В оригинале позиция присваивалась напрямую.
+
+**Животные.** Синк раз в 300 мс вместо раза в секунду. Кукла больше не удаляется через 3 с без синка (порог 10 с)
+и не убегает по скорости дальше 0.5 с. При передаче владельца волк ставится в последнюю известную позицию, порог
+передачи 25 м и кулдаун 15 с. Контроллер сообщает, что гонится за игроком, и сервер не передаёт волка на месте.
+Синк идёт напрямую между игроками (udp 37866) с фолбэком через хоста. Респавн животных ограничен 240 часами,
+чужие трупы можно свежевать.
+
+**Предметы.** Брошенная керосиновая лампа горит у всех и гаснет по остатку топлива. Свет от лампы, факела и ракеты
+в руках виден другим. Температура еды синхронизируется. Отказ кресла машины сообщается клиенту.
+
+**Надёжность.** Сейвы через `.tmp` с переименованием. Сторож гасит зависший пропуск времени и замёрзшее окно
+прогресса. Окно «Server shutdown» закрывается клавишами. Повторные строки лога глохнут.
+
+## Диагностика
+
+Файл `MelonLoader\Latest.log` в папке игры. Раз в 20 секунд пишутся строки:
+
+- `[diag] server`: пакеты и байты за интервал, потери, сброшенные снимки, пропуски по радиусу, синки животных,
+  keepalive владельцам, передачи владельца, подключения и обрывы.
+- `[diag] client`: то же для клиента, пинг до хоста, датаграммы прямой передачи `meshOut` и `meshIn`.
+- `[net]`: подключения, обрывы с причиной и попытки переподключения, отказы кресла машины, задержка сглаживания
+  каждого удалённого игрока, срабатывания сторожа и декалей, запуск и peers прямой передачи.
+
+При проблеме присылайте этот файл с машины хоста и с машины клиента.
+
+## Сборка
+
+Мод: .NET SDK 10, `dotnet build SkyCoop.sln -c Release`, результат в `Output\Release`. Два файла вне репозитория
+создаются локально: `dependencies\ModSettings.dll` (копия из `Mods` игры) и пустой `SkyCoopClient\postbuild.cmd`.
+Установщик: `dotnet publish installer\SkyCoopSteadyInstaller -c Release -r win-x64`, однофайловый exe в
+`installer\Output\Release\win-x64\publish`. Метаданные релиза зашиты в `installer\SkyCoopSteadyInstaller\GithubManager.cs`.
+
+## Лицензии
+
+- SkyCoop Reborn, Filigrani, MIT.
+- PlayerSync, MIT: алгоритм интерполяции движения перенесён в `Comps.NetworkPlayer`.
+- SkyCoopInstaller, REDcat, MIT: основа установщика в папке `installer`.
+- MelonLoader (LavaGang), ModComponent, ModSettings, AudioCore, LiteNetLib: их лицензии.
+
+The Long Dark принадлежит Hinterland Studio Inc. Мод не связан с ними.

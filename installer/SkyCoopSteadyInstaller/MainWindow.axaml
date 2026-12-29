@@ -1,0 +1,223 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="951" d:DesignHeight="607" 
+        x:Class="SkyCoopInstaller.MainWindow"
+        Title="SkyCoopSteady Installer"
+        CanResize="False"
+        Width="951"
+        Height="607">
+
+    <Window.Styles>
+        <Style Selector="Button, TabControl, TextBox, ComboBox, Window, ProgressBar">
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="0"/>
+        </Style>
+        <Style Selector="TabItem">
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="Focusable" Value="False"/>
+        </Style>
+    </Window.Styles>
+
+    <Canvas>
+
+        <Button Name="UpdateInstallerData_Button" Content="UpdateData"
+                Click="UpdateInstallerData_Button_Click"
+                Height="30"
+                Canvas.Left="20"
+                Canvas.Top="567"/>
+
+        <Label Name="ProgramVersion_Label" Content="Version:"
+               Canvas.Left="130"
+               Canvas.Top="570"/>
+
+        <Image Name="SkyCoopLogo_Image" Source="/Resources/InstallerBanner1.png"
+               Width="571" 
+               Height="177"
+               Canvas.Left="20"
+               Canvas.Top="20"/>
+
+        <TextBox Name="News_TextBox" Text="NEWS"
+                 IsReadOnly="True"
+                 TextWrapping="Wrap"
+                 HorizontalAlignment="Right" 
+                 VerticalAlignment="Stretch"
+                 Width="320" 
+                 Height="537"
+                 Canvas.Left="611"
+                 Canvas.Top="20"/>
+
+        <Label Name="ChangeLog_Label" Content="MODE VERSION"
+               HorizontalContentAlignment="Center"
+               VerticalContentAlignment="Center"
+               IsVisible="False"
+               Width="320"
+               Height="20"
+               Canvas.Left="611"
+               Canvas.Top="20"/>
+
+        <TextBox Name="ChangeLog_TextBox" Text="CHANGELOG"
+                 IsReadOnly="True"
+                 TextWrapping="Wrap"
+                 HorizontalAlignment="Right" 
+                 VerticalAlignment="Stretch"
+                 IsVisible="False"
+                 Width="320" 
+                 Height="517"
+                 Canvas.Left="611"
+                 Canvas.Top="40"/>
+
+        <TextBox Name="InstallationLog_TextBox" Text="INSTALLATIONLOG"
+                 IsReadOnly="True"
+                 TextWrapping="Wrap"
+                 HorizontalAlignment="Right" 
+                 VerticalAlignment="Stretch"
+                 IsVisible="False"
+                 Width="320" 
+                 Height="537"
+                 Canvas.Left="611"
+                 Canvas.Top="20"/>
+
+        <TabControl Name="Main_TabControl"
+                    SelectionChanged="Main_TabControl_SelectionChanged"
+                    Width="571"
+                    Height="340"
+                    Canvas.Left="20"
+                    Canvas.Top="217">
+
+            <TabItem Name="SelectGame_TabItem" Header="Select Game">
+                <Canvas>
+                    <Button Name="Select_Button" Content="Select"
+                            Click="Select_Button_Click"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            Width="95"
+                            Height="30"
+                            Canvas.Left="27"
+                            Canvas.Top="30"/>
+
+                    <TextBox Name="GamePath_TextBox" Text="Select your TLD.exe directory"
+                             IsReadOnly="True"
+                             MaxLines="1"
+                             Width="400"
+                             Height="30"
+                             Canvas.Left="130"
+                             Canvas.Top="30"/>
+
+                    <Label Name="GameVersion_Label" Content="Game versions:"
+                           Canvas.Left="25"
+                           Canvas.Top="85"/>
+
+                    <ComboBox Name="GameVersion_ComboBox"
+                              SelectionChanged="GameVersion_ComboBox_SelectionChanged"
+                              Width="295"
+                              Height="30"
+                              Canvas.Left="172"
+                              Canvas.Top="81"/>
+
+                    <Button Name="Next_Button" Content="NEXT"
+                            IsEnabled="False"
+                            Click="Next_Button_Click"
+                            Width="173"
+                            Height="48"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            HorizontalAlignment="Center"
+                            Canvas.Left="196"
+                            Canvas.Top="219"/>
+                </Canvas>
+            </TabItem>
+
+            <TabItem Name="SelectModVersion_TabItem" Header="Select Mod Version">
+
+                <Canvas>
+                    <Label Name="AvalibleModVersion_Label" Content="Avalible mod versions:"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           Width="214"
+                           Height="25"
+                           Canvas.Left="177"
+                           Canvas.Top="17"/>
+
+                    <ComboBox Name="ModVersions_ComboBox"
+                              Width="294"
+                              Height="29"
+                              Canvas.Left="139"
+                              Canvas.Top="45"/>
+
+                    <CheckBox Name="HidePreRelease_CheckBox" Content="Hide Pre-Release"
+                              Click="HidePreRelease_CheckBox_Click"
+                              IsChecked="True"
+                              Canvas.Left="224"
+                              Canvas.Top="80"/>
+
+                    <Button Name="Uninstall_Button" Content="UNINSTALL"
+                            Click="Uninstall_Button_Click"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            Width="173"
+                            Height="48"
+                            Canvas.Left="196"
+                            Canvas.Top="162"/>
+
+                    <Button Name="Install_Button" Content="INSTALL"
+                            Click="Install_Button_Click"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            Width="173"
+                            Height="48"
+                            Canvas.Left="196"
+                            Canvas.Top="219"/>
+
+                    <Button Name="Back_Button" Content="BACK"
+                            Click="Back_Button_Click"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            Width="173"
+                            Height="48"
+                            Canvas.Left="5"
+                            Canvas.Top="219"/>
+
+                </Canvas>
+            </TabItem>
+
+            <TabItem Name="Installation_TabItem" Header="Installation">
+
+                 <Canvas>
+                     <Label Name="Progress_label" Content="Progress:"
+                            Canvas.Left="3"
+                            Canvas.Top="91"/>
+                     
+                     <ProgressBar Name="Progress_ProgressBar"
+                                  Width="571"
+                                  Height="23"
+                                  Canvas.Left="-13"
+                                  Canvas.Top="119"/>
+
+                    <Label Name="TotalProgress_label" Content="Total Progress:"
+                            Canvas.Left="3"
+                            Canvas.Top="145"/>
+                     
+                     <ProgressBar Name="TotalProgress_ProgressBar"
+                                  Width="571"
+                                  Height="23"
+                                  Canvas.Left="-13"
+                                  Canvas.Top="173"/>
+
+                    <Button Name="DONE_Button" Content="DONE"
+                            IsEnabled="False"
+                            Click="DONE_Button_Click"
+                            Width="173"
+                            Height="48"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            HorizontalAlignment="Center"
+                            Canvas.Left="196"
+                            Canvas.Top="219"/>
+                </Canvas>
+            </TabItem>
+        </TabControl>
+    </Canvas>
+</Window>
