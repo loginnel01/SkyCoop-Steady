@@ -252,7 +252,7 @@ namespace SkyCoop
                 {
                     if (s_ReconnectAttempts == 0)
                     {
-                        MenuHook.DoPleaseWait("Connection lost", "Reconnecting...");
+                        MenuHook.DoReconnectPrompt(1, k_MaxReconnectAttempts, s_LastIp);
                     }
                 }
                 else
@@ -420,8 +420,7 @@ namespace SkyCoop
             s_Reconnecting = true;
             ModMain.Client.ConnectToServer(s_LastIp, s_LastPort, s_LastKey);
             s_Reconnecting = false;
-            MenuHook.RemovePleaseWait();
-            MenuHook.DoPleaseWait("Connection lost", $"Reconnecting, attempt {s_ReconnectAttempts} of {k_MaxReconnectAttempts} to {s_LastIp}:{s_LastPort}...");
+            MenuHook.DoReconnectPrompt(s_ReconnectAttempts, k_MaxReconnectAttempts, s_LastIp);
         }
 
         public void ConnectToServer(string ip, int port, string key = Packet.c_Key)

@@ -550,6 +550,24 @@ namespace SkyCoop
             }
             Con.AddConfirmation(Panel_Confirmation.ConfirmationType.Waiting, title, "\n" + text, Panel_Confirmation.ButtonLayout.Button_0, Panel_Confirmation.Background.Transperent, null, null);
         }
+
+        public static void DoReconnectPrompt(int attempt, int max, string ip)
+        {
+            Panel_Confirmation Con = InterfaceManager.GetPanel<Panel_Confirmation>();
+            if (Con == null)
+            {
+                return;
+            }
+            Con.OnCancel();
+            Con.AddConfirmation(Panel_Confirmation.ConfirmationType.Confirm, "Connection lost\nReconnecting, attempt " + attempt + " of " + max + " to " + ip + "...", Panel_Confirmation.ButtonLayout.Button_1, Panel_Confirmation.Background.Transperent, new Action(OnAbortReconnectPressed), null);
+        }
+
+        public static void OnAbortReconnectPressed()
+        {
+            RemovePleaseWait();
+            Client.s_ReconnectAttempts = Client.k_MaxReconnectAttempts;
+            Client.s_NextReconnectAt = System.DateTime.UtcNow;
+        }
         public static void RemovePleaseWait()
         {
             Panel_Confirmation Con = InterfaceManager.GetPanel<Panel_Confirmation>();
