@@ -336,11 +336,15 @@ namespace SkyCoopServer
                     foreach (string Postfix in GearSpawns)
                     {
                         string PostfixLower = Postfix.ToLower();
+                        // Public Beta 1 rules reference "GearSpawns/Name", file keys carry no directory
+                        int LastSlash = PostfixLower.Replace('\\', '/').LastIndexOf('/');
+                        string PostfixName = LastSlash >= 0 ? PostfixLower.Substring(LastSlash + 1) : PostfixLower;
                         Dictionary<string, ScenesLootSpawns> Spawns = FilesManager.GetAllGearSpawns();
                         foreach (var item in Spawns)
                         {
                             string SpawnerName = item.Key.ToLower();
-                            if (SpawnerName == PostfixLower || SpawnerName.EndsWith($"_{PostfixLower}"))
+                            if (SpawnerName == PostfixLower || SpawnerName.EndsWith($"_{PostfixLower}")
+                                || SpawnerName == PostfixName || SpawnerName.EndsWith($"_{PostfixName}"))
                             {
                                 foreach (SceneLootSpawns LootData in item.Value.Scenes)
                                 {
