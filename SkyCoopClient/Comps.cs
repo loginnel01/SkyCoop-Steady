@@ -1510,6 +1510,14 @@ namespace SkyCoop
 
                 if (Held == null || GearVariant != 1)
                 {
+                    if (Held)
+                    {
+                        Il2CppTLD.Gear.KeroseneLampItem Off = Held.GetComponent<Il2CppTLD.Gear.KeroseneLampItem>();
+                        if (Off && Off.IsOn())
+                        {
+                            Off.TurnOff(false);
+                        }
+                    }
                     if (m_HeldLight) m_HeldLight.enabled = false;
                     return null;
                 }
@@ -1517,6 +1525,18 @@ namespace SkyCoop
                 if (m_HeldLight == null || m_HeldLight.gameObject != Held)
                 {
                     if (m_HeldLight) UnityEngine.Object.Destroy(m_HeldLight);
+                    Il2CppTLD.Gear.KeroseneLampItem RealLamp = Held.GetComponent<Il2CppTLD.Gear.KeroseneLampItem>();
+                    if (RealLamp)
+                    {
+                        // Real flame, FX and light of the lamp prefab follow the hand bone
+                        var Fuel = RealLamp.m_MaxFuel;
+                        RealLamp.m_CurrentFuelLiters = Fuel;
+                        if (!RealLamp.IsOn())
+                        {
+                            RealLamp.TurnOn(true);
+                        }
+                        return null;
+                    }
                     m_HeldLight = Held.AddComponent<Light>();
                     m_HeldLight.color = new Color(1f, 0.78f, 0.45f);
                     m_HeldLight.range = 9f;

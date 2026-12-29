@@ -231,6 +231,9 @@ namespace SkyCoop
                         }
                         if (Style == 1)
                         {
+                            // Bogus lamp spawns with empty fuel tank; vanilla TurnOn needs some
+                            var Fuel = gi.m_KeroseneLampItem.m_MaxFuel;
+                            gi.m_KeroseneLampItem.m_CurrentFuelLiters = Fuel;
                             gi.m_KeroseneLampItem.TurnOn(true);
                         }
                         else
