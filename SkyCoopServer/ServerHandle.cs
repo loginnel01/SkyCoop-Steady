@@ -479,6 +479,7 @@ namespace SkyCoopServer
 
             ServerInstance.m_ScenesData.SendAllGears(SceneName, Client);
             ServerInstance.m_ScenesData.SendAllOpenables(SceneName, Client);
+            ServerInstance.m_ScenesData.SendAllUnlockedLocks(SceneName, Client);
             ServerInstance.m_ScenesData.SendZone(SceneName, Client);
             ServerInstance.m_ScenesData.SendAllDeathContainers(SceneName, Client);
             ServerInstance.m_ScenesData.SendAllContainerStates(SceneName, Client);
@@ -612,6 +613,26 @@ namespace SkyCoopServer
                 }
             }
             ServerInstance.m_ScenesData.AddOpenableState(ServerInstance.GetPlayerDataByNetPeer(Client).m_Scene, GUID, OpenState);
+        }
+
+        public static void ClientLockUnlocked(NetPeer Client, NetDataReader Reader, Server ServerInstance)
+        {
+            string GUID = Reader.GetString();
+            string Scene = ServerInstance.GetPlayerDataByNetPeer(Client).m_Scene;
+
+            List<NetPeer> peers = new List<NetPeer>();
+            ServerInstance.m_Instance.GetConnectedPeers(peers);
+            foreach (NetPeer Peer in peers.ToArray())
+            {
+                if (Peer.Id != Client.Id)
+                {
+                    if (ServerInstance.GetPlayerDataByNetPeer(Peer).m_Scene == Scene)
+                    {
+                        ServerSend.SendLockUnlocked(Peer, GUID);
+                    }
+                }
+            }
+            ServerInstance.m_ScenesData.AddUnlockedLock(Scene, GUID);
         }
 
         public static void ClientClothing(NetPeer Client, NetDataReader Reader, Server ServerInstance)

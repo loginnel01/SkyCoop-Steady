@@ -450,6 +450,15 @@ namespace SkyCoopServer
             Client.Send(writer, DeliveryMethod.ReliableOrdered);
         }
 
+        public static void SendLockUnlocked(NetPeer Client, string GUID)
+        {
+            NetDataWriter writer = new NetDataWriter();
+            writer.Put((int)Packet.Type.ClientLockUnlocked);
+            writer.Put(GUID);
+
+            Client.Send(writer, DeliveryMethod.ReliableOrdered);
+        }
+
         public static void SendZoneUpdate(NetPeer Client, DataStr.DangerCircleShrinkStateData Stage, Vector3 NextCenter, float NextRadius, Vector2 MapRefScale, Server ServerInstance)
         {
             NetDataWriter writer = new NetDataWriter();

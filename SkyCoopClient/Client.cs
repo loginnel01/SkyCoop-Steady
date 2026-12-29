@@ -50,6 +50,7 @@ namespace SkyCoop
             { (int)Packet.Type.ClientPickUpGear, ClientHandle.ClientPickUpGear },
             { (int)Packet.Type.ClientRemoveGear, ClientHandle.ClientRemoveGear },
             { (int)Packet.Type.ClientOpenableInteraction, ClientHandle.ClientOpenableInteraction },
+            { (int)Packet.Type.ClientLockUnlocked, ClientHandle.ClientLockUnlocked },
             { (int)Packet.Type.ClientClothing, ClientHandle.ClientClothing },
             { (int)Packet.Type.ClientZoneUpdated, ClientHandle.ClientZoneUpdated },
             { (int)Packet.Type.ClientGameModeTimer, ClientHandle.ClientGameModeTimer },
@@ -249,7 +250,10 @@ namespace SkyCoop
                 ModMain.Client = new Client();
                 if (Reconnect)
                 {
-                    MenuHook.DoPleaseWait("Connection lost", "Reconnecting...");
+                    if (s_ReconnectAttempts == 0)
+                    {
+                        MenuHook.DoPleaseWait("Connection lost", "Reconnecting...");
+                    }
                 }
                 else
                 {
@@ -416,6 +420,7 @@ namespace SkyCoop
             s_Reconnecting = true;
             ModMain.Client.ConnectToServer(s_LastIp, s_LastPort, s_LastKey);
             s_Reconnecting = false;
+            MenuHook.RemovePleaseWait();
             MenuHook.DoPleaseWait("Connection lost", $"Reconnecting, attempt {s_ReconnectAttempts} of {k_MaxReconnectAttempts} to {s_LastIp}:{s_LastPort}...");
         }
 
@@ -432,7 +437,10 @@ namespace SkyCoop
             }
             Diag.Net($"connecting to {ip}:{port}" + (s_Reconnecting ? " (reconnect)" : ""));
             SkyCoopClient.PeerMesh.Start();
-            MenuHook.DoPleaseWait("Connecting...", "Trying to connect to "+ip+":"+port);
+            if (!s_Reconnecting)
+            {
+                MenuHook.DoPleaseWait("Connecting...", "Trying to connect to "+ip+":"+port);
+            }
             Logger.Log($"Trying to connect to {ip}:{port} with key: {key}");
             Logger.Log("m_Instance.DisconnectTimeout "+ m_Instance.DisconnectTimeout);
             m_Instance.Start();

@@ -555,6 +555,33 @@ namespace SkyCoopServer
             }
         }
 
+        public void AddUnlockedLock(string SceneName, string GUID)
+        {
+            SceneData SceneData = GetSceneData(SceneName);
+            if (SceneData == null)
+            {
+                Logger.Log(ConsoleColor.Red, $"[AddUnlockedLock] called on scene {SceneName} that not exist!");
+                return;
+            }
+            if (!SceneData.m_UnlockedLocks.Contains(GUID))
+            {
+                SceneData.m_UnlockedLocks.Add(GUID);
+            }
+        }
+
+        public void SendAllUnlockedLocks(string SceneName, NetPeer Client)
+        {
+            SceneData SceneData = GetSceneData(SceneName);
+            if (SceneData == null)
+            {
+                return;
+            }
+            foreach (string GUID in SceneData.m_UnlockedLocks.ToList())
+            {
+                ServerSend.SendLockUnlocked(Client, GUID);
+            }
+        }
+
         public void SendZone(string SceneName, NetPeer Client)
         {
             SceneData SceneData = GetSceneData(SceneName);

@@ -76,6 +76,7 @@ namespace SkyCoopServer
             { (int)Packet.Type.ClientPickUpGear, ServerHandle.ClientPickUpGear },
             { (int)Packet.Type.ClientLoadedScene, ServerHandle.ClientLoadedScene },
             { (int)Packet.Type.ClientOpenableInteraction, ServerHandle.ClientOpenableInteraction },
+            { (int)Packet.Type.ClientLockUnlocked, ServerHandle.ClientLockUnlocked },
             { (int)Packet.Type.ClientClothing, ServerHandle.ClientClothing },
             { (int)Packet.Type.ClientTryInteract, ServerHandle.ClientTryInteract },
             { (int)Packet.Type.ClientVehicleSeat, ServerHandle.ClientVehicleSeat },

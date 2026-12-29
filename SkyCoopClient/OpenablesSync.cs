@@ -70,5 +70,69 @@ namespace SkyCoopClient
                 }
             }
         }
+
+        public static bool s_ApplyingUnlock = false;
+
+        public static void HandleLockUnlocked(string GUID)
+        {
+            UnlockGameObject(GUID);
+
+            GameObject Obj = PdidTable.GetGameObject(GUID);
+            if (Obj)
+            {
+                Lock L = Obj.GetComponent<Lock>();
+                if (L && !string.IsNullOrEmpty(L.m_CompanionLockGuid))
+                {
+                    UnlockGameObject(L.m_CompanionLockGuid);
+                }
+            }
+        }
+
+        private static void UnlockGameObject(string GUID)
+        {
+            GameObject Obj = PdidTable.GetGameObject(GUID);
+            if (Obj == null)
+            {
+                return;
+            }
+            Lock L = Obj.GetComponent<Lock>();
+            if (L && L.IsLocked())
+            {
+                s_ApplyingUnlock = true;
+                L.SetLockState(LockState.Unlocked);
+                s_ApplyingUnlock = false;
+                SkyCoop.Logger.Log($"[lock] unlocked {GUID}");
+            }
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(Lock), "SetLockState")]
+        internal static class Lock_SetLockState
+        {
+            private static void Prefix(Lock __instance, LockState State, ref bool __state)
+            {
+                __state = __instance.IsLocked();
+            }
+
+            private static void Postfix(Lock __instance, LockState State, bool __state)
+            {
+                if (State == LockState.Locked || !__state || s_ApplyingUnlock)
+                {
+                    return;
+                }
+                if (!ModMain.IsMultiplayer())
+                {
+                    return;
+                }
+                if (ModMain.Client == null || !ModMain.Client.m_IsReady)
+                {
+                    return;
+                }
+                ObjectGuid GUIDObj = __instance.GetComponent<ObjectGuid>();
+                if (GUIDObj)
+                {
+                    ClientSend.SendLockUnlocked(GUIDObj.GetPDID());
+                }
+            }
+        }
     }
 }

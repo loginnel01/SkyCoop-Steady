@@ -390,6 +390,12 @@ namespace SkyCoop
             OpenablesSync.HandleOpenableSync(GUID, OpenState, AllowAudio);
         }
 
+        public static void ClientLockUnlocked(NetDataReader Reader)
+        {
+            string GUID = Reader.GetString();
+            OpenablesSync.HandleLockUnlocked(GUID);
+        }
+
         public static void ClientClothing(NetDataReader Reader)
         {
             DataStr.ClothingData Data = Reader.GetClothingData();

@@ -418,6 +418,11 @@ namespace SkyCoop
                 }
             }
 
+            if (string.IsNullOrEmpty(SceneToSpawn) && Client.s_WasConnected && !string.IsNullOrEmpty(Minimalizer.s_LastPlayedScene))
+            {
+                SceneToSpawn = Minimalizer.s_LastPlayedScene;
+            }
+
             if (!string.IsNullOrEmpty(SceneToSpawn))
             {
                 Minimalizer.s_SceneSpawnOverride = SceneToSpawn;

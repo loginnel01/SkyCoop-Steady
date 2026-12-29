@@ -1095,6 +1095,7 @@ namespace SkyCoopServer
             public string m_SceneName = "";
             public Dictionary<string, GearDataContainer> m_Gears = new Dictionary<string, GearDataContainer>();
             public Dictionary<string, bool> m_Openables = new Dictionary<string, bool>();
+            public List<string> m_UnlockedLocks = new List<string>();
             public Dictionary<string, DeathPack> m_DeathPacks = new Dictionary<string, DeathPack>();
             public Dictionary<string, string> m_Containers = new Dictionary<string, string>();
             public Dictionary<string, int> m_ContainerStats = new Dictionary<string, int>();
@@ -1126,6 +1127,7 @@ namespace SkyCoopServer
                 public string SceneName { get; set; }
                 public List<GearDataContainer.SaveData> Gears { get; set; }
                 public Dictionary<string, bool> Openables { get; set; }
+                public List<string> UnlockedLocks { get; set; }
                 public List<DeathPack.SaveData> DeathPacks { get; set; }
                 public Dictionary<string, string> Containers { get; set; }
                 public Dictionary<string, int> ContainersStats { get; set; }
@@ -1152,6 +1154,7 @@ namespace SkyCoopServer
                 {
                     data.Openables.Add(openable.Key, openable.Value);
                 }
+                data.UnlockedLocks = new List<string>(m_UnlockedLocks);
                 data.DeathPacks = new List<DeathPack.SaveData>();
                 foreach (var pack in m_DeathPacks.ToList())
                 {
@@ -1222,6 +1225,10 @@ namespace SkyCoopServer
                     {
                         m_Openables.Add(saveData.Key, saveData.Value);
                     }
+                }
+                if (data.UnlockedLocks != null)
+                {
+                    m_UnlockedLocks = new List<string>(data.UnlockedLocks);
                 }
                 if (data.DeathPacks != null)
                 {

@@ -16,6 +16,7 @@ namespace SkyCoopClient
     public class Minimalizer
     {
         public static string s_SceneSpawnOverride = "";
+        public static string s_LastPlayedScene = "";
         public static bool s_LoadingFlag = false;
         public static int s_FramesDelayBeforeSendNewScene = 0;
 

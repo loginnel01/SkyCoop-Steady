@@ -270,6 +270,11 @@ namespace SkyCoop
 
             SkyCoop.Logger.Log(ConsoleColor.Green, $"ClientSend.SendNewScene {SceneName}");
 
+            if (!string.IsNullOrEmpty(SceneName) && SceneName != "Empty")
+            {
+                SkyCoopClient.Minimalizer.s_LastPlayedScene = SceneName;
+            }
+
             SendToHost(writer);
         }
 
@@ -282,6 +287,17 @@ namespace SkyCoop
             writer.Put(OpenState);
 
             SkyCoop.Logger.Log($"SendOpenableState {GUID} {OpenState}");
+
+            SendToHost(writer);
+        }
+
+        public static void SendLockUnlocked(string GUID)
+        {
+            NetDataWriter writer = new NetDataWriter();
+            writer.Put((int)Packet.Type.ClientLockUnlocked);
+            writer.Put(GUID);
+
+            SkyCoop.Logger.Log($"SendLockUnlocked {GUID}");
 
             SendToHost(writer);
         }
