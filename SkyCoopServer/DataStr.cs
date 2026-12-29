@@ -45,6 +45,7 @@ namespace SkyCoopServer
             public int Port { get; set; }
             public int VoicePort { get; set; }
             public string ExperienceMode { get; set; }
+            public string GameMode { get; set; }
             public bool Cheats { get; set; }
 
             public ServerConfig Load()
@@ -104,6 +105,11 @@ namespace SkyCoopServer
                 else
                 {
                     CFG.m_ExperienceMode = "Stalker";
+                }
+
+                if (!string.IsNullOrEmpty(GameMode))
+                {
+                    CFG.m_GameMode = GameMode;
                 }
 
                 CFG.m_CheatsAllowed = Cheats;

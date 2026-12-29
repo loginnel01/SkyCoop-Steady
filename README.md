@@ -30,6 +30,8 @@
 `SkyCoopSteady-v1.0.1.zip`, заменить в папке `Mods` два файла, `SkyCoopClient.dll` и `SkyCoopServer.dll`.
 Файлы `SkyCoop.modcomponent`, `skycoop` и папка `SkyModData` остаются от релиза. Если в `Mods` лежит
 `SkyCoopSteady.dll` от более ранних опытов, удалить его.
+Данные мод ищет так: распаковывает архивы `*.reborndata` из `Mods` во временную папку `_rebornTemp`, а если их нет,
+работает напрямую с `SkyModData` из Public Beta 1. В логе это строка `[FilesManager] ... using legacy folder`.
 
 ### Как играть
 

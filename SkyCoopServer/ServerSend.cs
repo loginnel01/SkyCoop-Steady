@@ -422,10 +422,6 @@ namespace SkyCoopServer
                     Peer.Send(writer, DeliveryMethod.ReliableOrdered);
                 }
             }
-            if (!FilesManager.s_DataDirectory.Contains("_reb"))
-            {
-                ServerInstance.Dispose();
-            }
         }
         public static void SendGearRemoved(string GUID, string SceneName, Server ServerInstance, NetPeer Peer)
         {

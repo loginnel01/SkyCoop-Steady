@@ -169,6 +169,7 @@ namespace SkyCoop
                 CFG.Cheats = true;
                 CFG.Seed = s_LastMultiplayerWorldSeed;
                 CFG.ExperienceMode = s_ExperienceModeToHost;
+                CFG.GameMode = s_GameModeModeToHost;
                 CFG.ServerName = s_ServerNameToHost;
 
                 ModMain.Server = new SkyCoopServer.Server(CFG.Load());

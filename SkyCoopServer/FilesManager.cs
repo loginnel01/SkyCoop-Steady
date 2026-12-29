@@ -13,8 +13,14 @@ namespace SkyCoopServer
     public class FilesManager
     {
         public static string s_ExecutingLocation = $"{Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)}";
-        // Main Data folder
-        public static string s_DataDirectory = $"{s_ExecutingLocation}/_rebornTemp";
+        // Main Data folder. Rebuilt every launch from *.reborndata archives
+        public static string s_TempDataDirectory = $"{s_ExecutingLocation}/_rebornTemp";
+
+        // Active data folder; InitFolders switches it to legacy when no archives were found
+        public static string s_DataDirectory = s_TempDataDirectory;
+
+        // Public Beta 1 layout: plain data files shipped instead of .reborndata archives
+        public static string s_LegacyDataDirectory = $"{s_ExecutingLocation}/SkyModData";
 
         // InDev data
         public static string s_OverrideDataDirectory = $"{s_ExecutingLocation}/RebornData";
@@ -48,7 +54,7 @@ namespace SkyCoopServer
             foreach (string filePath in Directory.EnumerateFiles(s_OverrideDataDirectory, "*", SearchOption.AllDirectories))
             {
                 string relativePath = Path.GetRelativePath(s_OverrideDataDirectory, filePath);
-                string destPath = Path.Combine(s_DataDirectory, relativePath);
+                string destPath = Path.Combine(s_TempDataDirectory, relativePath);
                 string destDir = Path.GetDirectoryName(destPath);
                 if (!string.IsNullOrEmpty(destDir))
                 {
@@ -71,7 +77,7 @@ namespace SkyCoopServer
                     {
                         try
                         {
-                            ZipFile.ExtractToDirectory(FilePath, s_DataDirectory, overwriteFiles: true);
+                            ZipFile.ExtractToDirectory(FilePath, s_TempDataDirectory, overwriteFiles: true);
                             Logger.Log($"[FilesManager] Unpacked {FilePath}");
                         }
                         catch (Exception ex)
@@ -83,43 +89,51 @@ namespace SkyCoopServer
             }
         }
 
+        public static bool HasGameModes(string Base)
+        {
+            string GameModesPath = $"{Base}/{s_GameModesDirectory}";
+            return Directory.Exists(GameModesPath) && Directory.GetFiles(GameModesPath).Length > 0;
+        }
+
         public static void DeleteTempFolder()
         {
-            if (Directory.Exists(s_DataDirectory))
+            if (Directory.Exists(s_TempDataDirectory))
             {
-                Directory.Delete(s_DataDirectory, true);
+                Directory.Delete(s_TempDataDirectory, true);
             }
         }
 
-        public static void CreateTempFolder()
+        public static void EnsureFolderStructure(string Base = null)
         {
-            if (!Directory.Exists(s_DataDirectory))
+            Base ??= s_DataDirectory;
+
+            if (!Directory.Exists(Base))
             {
-                Directory.CreateDirectory(s_DataDirectory);
+                Directory.CreateDirectory(Base);
             }
-            if (!Directory.Exists($"{s_DataDirectory}/{s_GameModesDirectory}"))
+            if (!Directory.Exists($"{Base}/{s_GameModesDirectory}"))
             {
-                Directory.CreateDirectory($"{s_DataDirectory}/{s_GameModesDirectory}");
+                Directory.CreateDirectory($"{Base}/{s_GameModesDirectory}");
             }
-            if (!Directory.Exists($"{s_DataDirectory}/{s_MapsDirectory}"))
+            if (!Directory.Exists($"{Base}/{s_MapsDirectory}"))
             {
-                Directory.CreateDirectory($"{s_DataDirectory}/{s_MapsDirectory}");
+                Directory.CreateDirectory($"{Base}/{s_MapsDirectory}");
             }
-            if (!Directory.Exists($"{s_DataDirectory}/{s_LootTablesDirectory}"))
+            if (!Directory.Exists($"{Base}/{s_LootTablesDirectory}"))
             {
-                Directory.CreateDirectory($"{s_DataDirectory}/{s_LootTablesDirectory}");
+                Directory.CreateDirectory($"{Base}/{s_LootTablesDirectory}");
             }
-            if (!Directory.Exists($"{s_DataDirectory}/{s_DupeListsDirectory}"))
+            if (!Directory.Exists($"{Base}/{s_DupeListsDirectory}"))
             {
-                Directory.CreateDirectory($"{s_DataDirectory}/{s_DupeListsDirectory}");
+                Directory.CreateDirectory($"{Base}/{s_DupeListsDirectory}");
             }
-            if (!Directory.Exists($"{s_DataDirectory}/{s_WildlifeSpawnsDirectory}"))
+            if (!Directory.Exists($"{Base}/{s_WildlifeSpawnsDirectory}"))
             {
-                Directory.CreateDirectory($"{s_DataDirectory}/{s_WildlifeSpawnsDirectory}");
+                Directory.CreateDirectory($"{Base}/{s_WildlifeSpawnsDirectory}");
             }
-            if (!Directory.Exists($"{s_DataDirectory}/{s_GearSpawnsDirectory}"))
+            if (!Directory.Exists($"{Base}/{s_GearSpawnsDirectory}"))
             {
-                Directory.CreateDirectory($"{s_DataDirectory}/{s_GearSpawnsDirectory}");
+                Directory.CreateDirectory($"{Base}/{s_GearSpawnsDirectory}");
             }
         }
 
@@ -191,9 +205,17 @@ namespace SkyCoopServer
         public static void InitFolders(bool SkipDefaultSaveFolder = false)
         {
             DeleteTempFolder();
-            CreateTempFolder();
+            EnsureFolderStructure(s_TempDataDirectory);
             ExtractAllArchives();
             CopyOverrideData();
+
+            if (!HasGameModes(s_TempDataDirectory) && HasGameModes(s_LegacyDataDirectory))
+            {
+                s_DataDirectory = s_LegacyDataDirectory;
+                Logger.Log($"[FilesManager] No .reborndata archives found, using legacy folder {s_LegacyDataDirectory}");
+            }
+
+            EnsureFolderStructure();
 
             if (!SkipDefaultSaveFolder)
             {
